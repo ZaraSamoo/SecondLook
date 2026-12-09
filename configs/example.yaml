@@ -1,0 +1,58 @@
+# Example run config. Values marked "from CLAUDE.md" are agreed by the team;
+# values left as null are for the team to choose and tune (on val only).
+run_id: S1_efficientnet_seed13          # becomes runs/{run_id}/
+
+seed: 13                                # one of 13, 42, 2026 (from CLAUDE.md)
+
+data:
+  dataset: foil-coco                    # official Oct 2018 release (from CLAUDE.md)
+  splits_dir: data/splits               # {train,val,test}.csv
+  n_train_images: 10000                 # from CLAUDE.md
+  n_val_images: 1500                    # from CLAUDE.md
+  n_test_images: 2000                   # from CLAUDE.md
+  split_by: image                       # never split by caption (from CLAUDE.md)
+
+features:
+  encoder: efficientnet_b0              # or mobilenetv3_large (from CLAUDE.md)
+  frozen: true
+  grid: [7, 7]                          # 49 regions
+  dtype: float16
+  dir: features                         # features/{encoder}/{split}.npy + index CSV
+
+model:
+  name: S1                              # T0, T1, I0, B0, B1, B2, S1, S3 (from CLAUDE.md)
+  text_encoder: bilstm                  # bilstm | tinybert
+  tinybert_name: huawei-noah/TinyBERT_General_4L_312D
+  fusion: cross_attention               # concat (B2) | cross_attention (S1, S3)
+  hidden_size: null
+  dropout: null
+
+loss:
+  type: plain                           # plain | weighted | focal  (ablation A3)
+  sentence_weight: 1.0                  # loss = sentence BCE + 0.5 * word BCE
+  word_weight: 0.5
+  pos_weight: null                      # used when type: weighted
+  focal_gamma: null                     # used when type: focal
+
+augmentation:
+  mode: none                            # none | noise | noise_modality_dropout  (ablation A4)
+  noise_std: null
+  modality_dropout_p: null
+
+train:
+  batch_size: null
+  lr: null
+  epochs: null
+  optimizer: null
+  device: cuda                          # free Colab / Kaggle GPU
+
+budget:                                 # from CLAUDE.md
+  max_params: 25000000
+  max_ms_per_sample: 100
+
+efficiency:
+  int8_dynamic_quantization: false
+
+output:
+  runs_dir: runs
+  results_csv: results/runs.csv

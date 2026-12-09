@@ -1,0 +1,40 @@
+# --- Data (download locally, never commit) ---
+data/*
+!data/splits/
+data/splits/*
+!data/splits/.gitkeep
+# Small split CSVs ARE committed so all three of us use the same image-level split.
+!data/splits/*.csv
+
+# --- Images ---
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.bmp
+images/
+# Plots for the report are kept
+!results/figures/*.png
+
+# --- Saved image features ---
+features/
+*.npy
+*.npz
+
+# --- Checkpoints (runs/{run_id}/ config, log and preds CSVs stay trackable) ---
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+
+# --- Python / notebooks / OS ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.DS_Store
+wandb/

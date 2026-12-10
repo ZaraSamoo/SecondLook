@@ -1,0 +1,163 @@
+{
+  "1": {
+    "title": "Dataset audit",
+    "status": "Done",
+    "time": "2026-12-10T21:14:54",
+    "results": {
+      "images (train / test)": "65,697 / 32,150",
+      "annotations (train / test)": "395,576 / 198,960",
+      "duplicate_annotation_rows (train / test)": "0 / 0",
+      "null_values (train / test)": "0 / 0",
+      "empty_captions (train / test)": "0 / 0",
+      "missing_image_refs (train / test)": "0 / 0",
+      "foil_true (train / test)": "197,788 / 99,480",
+      "foil_false (train / test)": "197,788 / 99,480",
+      "clean_one_to_one_pairs (train / test)": "197,788 / 99,480",
+      "empty_target_word_rows (train / test)": "395,576 / 0",
+      "empty_foil_word_rows (train / test)": "395,576 / 0",
+      "originals_starting_uppercase_pct (train / test)": "85.1 / 85.1",
+      "foils_starting_uppercase_pct (train / test)": "0.0 / 0.0"
+    }
+  },
+  "2": {
+    "title": "Data cleaning",
+    "status": "Done",
+    "time": "2026-12-10T21:15:06",
+    "results": {
+      "train rows before / after": "395,576 / 395,576",
+      "test rows before / after": "198,960 / 198,960",
+      "rejected records": "0"
+    }
+  },
+  "3": {
+    "title": "Caption preprocessing and word labels",
+    "status": "Done",
+    "time": "2026-12-10T21:15:27",
+    "results": {
+      "train: labelled pairs": "197,637",
+      "train: ambiguous pairs set aside": "151 (0.08%)",
+      "train: multi-word wrong spans": "3",
+      "test: labelled pairs": "99,463",
+      "test: ambiguous pairs set aside": "17 (0.02%)",
+      "test: multi-word wrong spans": "1",
+      "test: match with official foil_word": "99,293 of 99,463 (99.83%)",
+      "ambiguous: more than one changed span": "168"
+    }
+  },
+  "4": {
+    "title": "Train, validation and test splits",
+    "status": "Done",
+    "time": "2026-12-10T21:15:30",
+    "results": {
+      "train: images / captions / foils": "10,000 / 20,000 / 10,000",
+      "val: images / captions / foils": "1,500 / 3,000 / 1,500",
+      "test: images / captions / foils": "2,000 / 4,000 / 2,000",
+      "image overlap train-val": "0",
+      "image overlap train-test": "0",
+      "image overlap val-test": "0",
+      "seed": "42"
+    }
+  },
+  "5": {
+    "title": "COCO image download and verification",
+    "status": "Done",
+    "time": "2026-12-10T21:21:54",
+    "results": {
+      "required images": "13,500",
+      "verified": "13,500",
+      "already in Drive before this run": "0",
+      "failed or corrupt": "0",
+      "size differs from metadata": "0"
+    }
+  },
+  "6": {
+    "title": "Image preprocessing",
+    "status": "Done",
+    "time": "2026-12-10T21:22:05",
+    "results": {
+      "efficientnet_b0": "resize 256, crop 224, sample batch (8, 3, 224, 224)",
+      "mobilenet_v3": "resize 256, crop 224, sample batch (8, 3, 224, 224)"
+    }
+  },
+  "7": {
+    "title": "EfficientNet-B0 features",
+    "status": "Done",
+    "time": "2026-12-10T21:25:54",
+    "results": {
+      "train shape": "(10000, 49, 1280)",
+      "train size": "1.17 GB",
+      "val shape": "(1500, 49, 1280)",
+      "val size": "0.18 GB",
+      "test shape": "(2000, 49, 1280)",
+      "test size": "0.23 GB",
+      "data type": "float16",
+      "device": "cuda",
+      "minutes this run": "3.7"
+    }
+  },
+  "8": {
+    "title": "MobileNetV3 features",
+    "status": "Done",
+    "time": "2026-12-10T21:28:26",
+    "results": {
+      "train shape": "(10000, 49, 576)",
+      "train size": "0.53 GB",
+      "val shape": "(1500, 49, 576)",
+      "val size": "0.08 GB",
+      "test shape": "(2000, 49, 576)",
+      "test size": "0.11 GB",
+      "data type": "float16",
+      "device": "cuda",
+      "minutes this run": "2.4"
+    }
+  },
+  "9": {
+    "title": "Feature validation",
+    "status": "Done",
+    "time": "2026-12-10T21:28:50",
+    "results": {
+      "efficientnet_b0 train": "PASS (10000, 49, 1280)",
+      "efficientnet_b0 val": "PASS (1500, 49, 1280)",
+      "efficientnet_b0 test": "PASS (2000, 49, 1280)",
+      "mobilenet_v3 train": "PASS (10000, 49, 576)",
+      "mobilenet_v3 val": "PASS (1500, 49, 576)",
+      "mobilenet_v3 test": "PASS (2000, 49, 576)"
+    }
+  },
+  "10": {
+    "title": "Reusable data loader",
+    "status": "Done",
+    "time": "2026-12-10T21:29:18",
+    "results": {
+      "vocabulary size": "4,519",
+      "efficientnet_b0 train": "20,000 samples, image (64, 49, 1280), ids (64, 60)",
+      "efficientnet_b0 val": "3,000 samples, image (64, 49, 1280), ids (64, 60)",
+      "efficientnet_b0 test": "4,000 samples, image (64, 49, 1280), ids (64, 60)",
+      "mobilenet_v3 train": "20,000 samples, image (64, 49, 576), ids (64, 60)",
+      "mobilenet_v3 val": "3,000 samples, image (64, 49, 576), ids (64, 60)",
+      "mobilenet_v3 test": "4,000 samples, image (64, 49, 576), ids (64, 60)"
+    }
+  },
+  "11": {
+    "title": "Quality and leakage checks",
+    "status": "Done",
+    "time": "2026-12-10T21:29:28",
+    "results": {
+      "checks run": "32",
+      "passed": "32",
+      "failed": "0",
+      "captions checked": "27,000",
+      "identical caption text in train and test": "32"
+    }
+  },
+  "12": {
+    "title": "Final structure and reproducibility",
+    "status": "Done",
+    "time": "2026-12-10T21:29:28",
+    "results": {
+      "files listed": "40",
+      "python": "3.13.18",
+      "project folder": "/content/drive/MyDrive/SecondLook"
+    }
+  }
+}

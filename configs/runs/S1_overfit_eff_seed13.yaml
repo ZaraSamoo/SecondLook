@@ -1,0 +1,54 @@
+run_id: S1_overfit_eff_seed13
+seed: 13
+data:
+  dataset: foil-coco
+  splits_dir: data/splits
+  n_train_images: 10000
+  n_val_images: 1500
+  n_test_images: 2000
+  split_by: image
+  max_len: 60
+features:
+  encoder: efficientnet_b0
+  frozen: true
+  grid:
+  - 7
+  - 7
+  dtype: float16
+  dir: features
+model:
+  name: S1
+  text_encoder: bilstm
+  fusion: cross_attention
+  hidden_size: 256
+  emb_dim: 128
+  heads: 4
+  dropout: 0.3
+loss:
+  type: plain
+  sentence_weight: 1.0
+  word_weight: 0.5
+  pos_weight: null
+  focal_gamma: 2.0
+augmentation:
+  mode: none
+  noise_std: 0.1
+  text_noise_p: 0.1
+  modality_dropout_p: 0.2
+train:
+  batch_size: 64
+  lr: 0.001
+  epochs: 40
+  optimizer: adam
+  weight_decay: 0.0
+  grad_clip: 1.0
+  patience: 5
+  device: cuda
+budget:
+  max_params: 25000000
+  max_ms_per_sample: 100
+efficiency:
+  int8_dynamic_quantization: false
+output:
+  runs_dir: /content/drive/MyDrive/SecondLook_runs_rida
+  results_csv: results/runs.csv

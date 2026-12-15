@@ -25,10 +25,10 @@ RESULTS = ROOT / "results"
 FIGURES = RESULTS / "figures"
 EXAMPLES = ROOT / "app" / "examples"
 
-# palette: burgundy wine, soft cream, deep black
-WINE, CREAM, INK = "#5B0F18", "#F8F1E7", "#0B0B0B"
+YELLOW, NAVY, ICE = "#FFE14F", "#192853", "#ECF4F7"   # gargoyle gas, space cadet, alice blue
+WHITE, MIST, LINE, SOFT = "#FFFFFF", "#DCE8EE", "#C9D8E2", "#3A4A7A"   # tints of the same palette
 ICON = {"read aloud": "✓", "warn": "!", "not sure": "?"}
-HEAT = LinearSegmentedColormap.from_list("wine", [CREAM, "#B23A48", WINE, INK])
+HEAT = LinearSegmentedColormap.from_list("secondlook", [NAVY, SOFT, "#B9A84A", YELLOW])
 
 checker = SecondLook(ROOT / "app" / "assets")
 checker.check(Image.new("RGB", (224, 224)), "a warm up sentence.")  # first call is slow; do it at start-up
@@ -218,72 +218,73 @@ THEME = gr.themes.Base(
     font=[gr.themes.GoogleFont("Inter"), "system-ui", "sans-serif"],
     font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "monospace"],
 ).set(
-    body_background_fill=CREAM, body_text_color=INK, background_fill_primary=CREAM,
-    background_fill_secondary="#EFE5D6", block_background_fill="#FFFBF5", block_border_color="#E2D5C3",
-    block_label_background_fill=CREAM, block_label_text_color=WINE, block_title_text_color=WINE,
-    border_color_primary="#E2D5C3", input_background_fill="#FFFBF5", input_border_color_focus=WINE,
-    button_primary_background_fill=WINE, button_primary_background_fill_hover=INK,
-    button_primary_text_color=CREAM, button_secondary_background_fill=INK,
-    button_secondary_text_color=CREAM, button_secondary_background_fill_hover=WINE,
-    checkbox_background_color_selected=WINE, checkbox_border_color_selected=WINE,
-    checkbox_label_background_fill="#FFFBF5", checkbox_label_background_fill_hover="#F3EADD",
-    checkbox_label_background_fill_selected=WINE, checkbox_label_text_color=INK,
-    checkbox_label_text_color_selected=CREAM, checkbox_label_border_color="#E2D5C3",
-    color_accent=WINE, color_accent_soft="#EAD3D3", link_text_color=WINE,
-    table_even_background_fill="#FFFBF5", table_odd_background_fill="#F3EADD",
-    shadow_drop="none", block_shadow="none", block_radius="4px", button_large_radius="2px",
+    body_background_fill=ICE, body_text_color=NAVY, background_fill_primary=ICE,
+    background_fill_secondary=MIST, block_background_fill=WHITE, block_border_color=LINE,
+    block_label_background_fill=ICE, block_label_text_color=NAVY, block_title_text_color=NAVY,
+    border_color_primary=LINE, input_background_fill=WHITE, input_border_color_focus=NAVY,
+    button_primary_background_fill=YELLOW, button_primary_background_fill_hover=NAVY,
+    button_primary_text_color=NAVY, button_primary_text_color_hover=YELLOW,
+    button_secondary_background_fill=NAVY, button_secondary_text_color=ICE,
+    button_secondary_background_fill_hover=SOFT,
+    checkbox_background_color_selected=YELLOW, checkbox_border_color_selected=YELLOW,
+    checkbox_label_background_fill=WHITE, checkbox_label_background_fill_hover=MIST,
+    checkbox_label_background_fill_selected=NAVY, checkbox_label_text_color=NAVY,
+    checkbox_label_text_color_selected=ICE, checkbox_label_border_color=LINE,
+    color_accent=NAVY, color_accent_soft=MIST, link_text_color=NAVY,
+    table_even_background_fill=WHITE, table_odd_background_fill=ICE,
+    shadow_drop="none", block_shadow="none", block_radius="6px", button_large_radius="6px",
 )
 
 CSS = f"""
 .gradio-container {{ max-width: 1180px !important; }}
-h1, h2, h3, .sl-n, .sl-kpi-v, .sl-chip, .tab-nav button, button[role=tab] {{
+h1, h2, h3, .sl-n, .sl-kpi-v, .sl-chip, button[role=tab] {{
   font-family: 'Oswald', 'Bebas Neue', Impact, sans-serif !important; letter-spacing: .04em; }}
-#sl-hero {{ background-color: {WINE}; color: {CREAM}; padding: 26px 30px 18px; border-radius: 4px;
-  background-image: radial-gradient(circle at 85% 20%, #7d1a26 0, transparent 45%); }}
-#sl-hero h1 {{ color: {CREAM}; font-size: 3.4rem; margin: 0; line-height: 1; text-transform: uppercase; }}
-#sl-hero p {{ color: #e9d8d8; margin: 8px 0 0; font-size: 1.05rem; }}
+#sl-hero {{ background-color: {NAVY}; padding: 26px 30px 18px; border-radius: 8px;
+  background-image: radial-gradient(circle at 90% 10%, {SOFT} 0, transparent 50%); }}
+#sl-hero h1 {{ font-size: 3.4rem; margin: 0; line-height: 1; text-transform: uppercase; }}
+#sl-hero p {{ margin: 8px 0 0; font-size: 1.05rem; opacity: .85; }}
 #sl-hero .sl-legend span {{ display:inline-block; margin: 12px 10px 0 0; padding: 3px 10px; font-size: .8rem;
-  border: 1px solid {CREAM}; font-family: Oswald, Impact, sans-serif; letter-spacing:.08em; }}
+  border: 1px solid {YELLOW}; border-radius: 4px; font-family: Oswald, Impact, sans-serif; letter-spacing:.08em; }}
 button[role=tab] {{ text-transform: uppercase; font-size: 1.05rem !important; }}
-button[role=tab].selected {{ color: {WINE} !important; border-color: {WINE} !important; }}
+button[role=tab].selected {{ color: {NAVY} !important; border-color: {YELLOW} !important;
+  border-bottom-width: 3px !important; }}
 #sl-check {{ font-family: Oswald, Impact, sans-serif; text-transform: uppercase; letter-spacing:.12em;
   font-size: 1.15rem; }}
 .sl-tiles {{ display:grid; grid-template-columns: repeat(4,1fr); gap:8px; }}
-.sl-tile {{ padding: 10px 12px; border-radius: 3px; }}
+.sl-tile {{ padding: 10px 12px; border-radius: 6px; }}
 .sl-tile .sl-n {{ font-size: 2.2rem; line-height: 1; }}
 .sl-tile .sl-l {{ font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; opacity: .85; }}
-.sl-tile.ok, .sl-card.ok .sl-chip {{ background: {INK}; color: {CREAM}; }}
-.sl-tile.warn, .sl-card.warn .sl-chip {{ background: {WINE}; color: {CREAM}; }}
-.sl-tile.unsure, .sl-card.unsure .sl-chip {{ background: {CREAM}; color: {INK};
-  outline: 2px dashed {INK}; outline-offset: -2px; }}
-.sl-tile.time {{ background: #EFE5D6; color: {INK}; }}
-.sl-card {{ position: relative; background: #FFFBF5; border: 1px solid #E2D5C3; border-left: 6px solid {INK};
-  padding: 10px 14px; margin: 8px 0; border-radius: 3px; transition: transform .15s; }}
-.sl-card.warn {{ border-left-color: {WINE}; }}
+.sl-tile.ok, .sl-card.ok .sl-chip {{ background: {NAVY}; }}
+.sl-tile.warn, .sl-card.warn .sl-chip {{ background: {YELLOW}; }}
+.sl-tile.unsure, .sl-card.unsure .sl-chip {{ background: {WHITE}; outline: 2px dashed {NAVY}; outline-offset: -2px; }}
+.sl-tile.time {{ background: {MIST}; }}
+.sl-card {{ position: relative; background: {WHITE}; border: 1px solid {LINE}; border-left: 6px solid {NAVY};
+  padding: 10px 14px; margin: 8px 0; border-radius: 6px; transition: transform .15s; }}
+.sl-card.warn {{ border-left-color: {YELLOW}; background: #FFFBE6; }}
 .sl-card.unsure {{ border-left-style: dashed; }}
-.sl-card.active {{ box-shadow: 0 0 0 2px {WINE}; transform: translateX(4px); }}
-.sl-chip {{ display:inline-block; padding: 2px 10px; font-size: .85rem; border-radius: 2px; }}
-.sl-conf {{ position:absolute; right: 14px; top: 10px; font-family: Oswald, Impact, sans-serif;
-  font-size: 1.2rem; color: {WINE}; }}
+.sl-card.active {{ box-shadow: 0 0 0 2px {NAVY}; transform: translateX(4px); }}
+.sl-chip {{ display:inline-block; padding: 2px 10px; font-size: .85rem; border-radius: 4px; }}
+.sl-conf {{ position:absolute; right: 14px; top: 10px; font-family: Oswald, Impact, sans-serif; font-size: 1.2rem; }}
 .sl-text {{ margin-top: 6px; font-size: 1.1rem; }}
-.sl-idx {{ color: #9b8b78; margin-right: 8px; font-size: .85rem; }}
-.sl-text mark {{ background: {WINE}; color: {CREAM}; padding: 0 4px; border-radius: 2px; }}
-.sl-unk {{ font-size: .8rem; color: #7a6a58; margin-top: 4px; }}
-.sl-empty {{ padding: 30px; text-align:center; color: #9b8b78; border: 1px dashed #cdbca5; }}
+.sl-idx {{ margin-right: 8px; font-size: .85rem; opacity: .5; }}
+.sl-text mark {{ background: {YELLOW}; padding: 0 4px; border-radius: 3px; box-shadow: inset 0 -2px 0 {NAVY}; }}
+.sl-unk {{ font-size: .8rem; opacity: .7; margin-top: 4px; }}
+.sl-empty {{ padding: 30px; text-align:center; opacity: .6; border: 1px dashed {SOFT}; border-radius: 6px; }}
 .sl-kpis {{ display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 10px; }}
-.sl-kpi {{ padding: 14px; border-radius: 3px; position: relative; }}
-.sl-kpi.met {{ background: {INK}; color: {CREAM}; }}
-.sl-kpi.missed {{ background: {WINE}; color: {CREAM}; }}
+.sl-kpi {{ padding: 14px; border-radius: 6px; }}
+.sl-kpi.met {{ background: {NAVY}; }}
+.sl-kpi.missed {{ background: {YELLOW}; }}
 .sl-kpi-v {{ font-size: 2.3rem; line-height: 1.1; }}
 .sl-kpi-n {{ font-weight: 600; }}
 .sl-kpi-t {{ font-size: .75rem; opacity: .75; }}
 .sl-kpi-badge {{ display:inline-block; margin-bottom:6px; font-size:.7rem; letter-spacing:.08em;
-  border: 1px solid {CREAM}; padding: 1px 6px; text-transform: uppercase; }}
-#sl-words label, #sl-sents label {{ border-radius: 2px !important; }}
-#sl-hero *, .sl-tile.ok *, .sl-tile.warn *, .sl-kpi *, .sl-card.ok .sl-chip, .sl-card.warn .sl-chip,
-.sl-text mark {{ color: {CREAM} !important; }}
-.sl-tile.unsure *, .sl-tile.time *, .sl-card.unsure .sl-chip {{ color: {INK} !important; }}
-.sl-conf {{ color: {WINE} !important; }}
+  border: 1px solid currentColor; border-radius: 4px; padding: 1px 6px; text-transform: uppercase; }}
+#sl-words label, #sl-sents label {{ border-radius: 6px !important; }}
+/* text colours last so Gradio's defaults cannot win */
+#sl-hero *, .sl-tile.ok *, .sl-kpi.met *, .sl-card.ok .sl-chip {{ color: {ICE} !important; }}
+#sl-hero h1 {{ color: {YELLOW} !important; }}
+.sl-tile.warn *, .sl-tile.unsure *, .sl-tile.time *, .sl-kpi.missed *, .sl-card.warn .sl-chip,
+.sl-card.unsure .sl-chip, .sl-text mark, .sl-conf {{ color: {NAVY} !important; }}
 footer {{ display: none !important; }}
 """
 HEAD = ('<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" '
@@ -333,7 +334,7 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                 abl = ablation_frame()
                 if abl is not None:
                     gr.BarPlot(abl, x="config", y="f1_mean", color="kind", sort="-y", y_lim=[0.4, 0.9],
-                               color_map={"final": WINE, "other": INK}, x_label_angle=-30,
+                               color_map={"final": YELLOW, "other": NAVY}, x_label_angle=-30,
                                tooltip=["config", "f1_mean", "f1_std", "n"], title="Validation macro F1",
                                height=340, show_label=False)
                     with gr.Accordion("Table", open=False):
@@ -342,7 +343,7 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                 eff = efficiency_frame()
                 if eff is not None:
                     axis = gr.Radio(["Latency (ms)", "Size (MB)"], value="Latency (ms)", show_label=False)
-                    cmap = {"final": WINE, "Pareto front": INK, "dominated": "#B8A58C"}
+                    cmap = {"final": "#E0B400", "Pareto front": NAVY, "dominated": "#9AACBF"}
 
                     def eff_plot(which):
                         col = "end_to_end_ms" if which.startswith("Latency") else "total_size_mb"
@@ -364,7 +365,7 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                         metric = gr.Radio(list(STRESS_METRICS), value="Macro F1", show_label=False, scale=3)
                         split = gr.Radio(["val", "test"], value="val", show_label=False, scale=1)
                     stress = gr.BarPlot(stress_plot("Macro F1"), x="test", y="value", color="split",
-                                        color_map={"val": INK, "test": WINE}, x_label_angle=-35, sort=None,
+                                        color_map={"val": NAVY, "test": SOFT}, x_label_angle=-35, sort=None,
                                         tooltip=["test", "value"], height=360, show_label=False)
                     metric.change(stress_plot, [metric, split], stress)
                     split.change(stress_plot, [metric, split], stress)

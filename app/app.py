@@ -322,15 +322,13 @@ THEME = gr.themes.Base(
 )
 
 CSS = f"""
-.gradio-container {{ max-width: 1180px !important; margin: 0 auto !important; overflow: visible !important; }}
+.gradio-container {{ max-width: 100% !important; width: 100% !important; margin: 0 !important; }}
 h1, h2, h3, .sl-n, .sl-kpi-v, .sl-chip, button[role=tab] {{
   font-family: 'Oswald', 'Bebas Neue', Impact, sans-serif !important; letter-spacing: .04em; }}
-html, body {{ overflow-x: hidden; }}
-#sl-hero {{ background-color: {NAVY}; border-radius: 0; box-sizing: border-box;
-  width: 100vw; margin-left: calc(50% - 50vw); margin-top: -16px;
-  padding: 26px max(30px, calc(50vw - 560px)) 18px;
+.html-container:has(> .prose > #sl-hero), .html-container:has(#sl-hero) {{ padding: 0 !important; }}
+#sl-hero {{ background-color: {NAVY}; border-radius: 0; box-sizing: border-box; padding: 26px 32px 18px;
+  margin: -16px -32px 0;
   background-image: radial-gradient(circle at 90% 10%, {SOFT} 0, transparent 50%); }}
-.block:has(> #sl-hero), .html-container:has(#sl-hero), div:has(> #sl-hero) {{ overflow: visible !important; padding: 0 !important; }}
 #sl-hero h1 {{ font-size: 3.4rem; margin: 0; line-height: 1; text-transform: uppercase; }}
 #sl-hero p {{ margin: 8px 0 0; font-size: 1.05rem; opacity: .85; }}
 #sl-hero .sl-legend span {{ display:inline-block; margin: 12px 10px 0 0; padding: 3px 10px; font-size: .8rem;
@@ -458,7 +456,7 @@ def multi_html():
 
 
 # -------------------------------------------------------------------- layout ----
-with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
+with gr.Blocks(title="SecondLook", analytics_enabled=False, fill_width=True) as demo:
     gr.HTML("<div id='sl-hero'><h1>SecondLook</h1>"
             "<p>A second look at AI photo descriptions, sentence by sentence.</p>"
             "<div class='sl-legend'><span>✓ READ ALOUD</span><span>! WARN</span><span>? NOT SURE</span></div></div>")

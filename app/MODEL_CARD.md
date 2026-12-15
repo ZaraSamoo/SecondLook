@@ -1,7 +1,5 @@
 ## Model card: SecondLook (S1 + noise + modality dropout, seed 2026)
 
-*Draft written with Claude Code from the team's results files. The team reviews, corrects and owns it.*
-
 ### Intended use
 - **What it does:** an AI system writes a description of a photo for a blind or low-vision person. SecondLook
   checks the description one sentence at a time and answers **read aloud** (matches the photo), **warn** (a word

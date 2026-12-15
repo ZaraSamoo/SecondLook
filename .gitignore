@@ -38,3 +38,6 @@ venv/
 .env
 .DS_Store
 wandb/
+
+# The frozen final model for the demo IS committed (about 6 MB)
+!app/assets/checkpoint.pt

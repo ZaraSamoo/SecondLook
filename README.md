@@ -87,3 +87,5 @@ AI coding assistants may be used for boilerplate only, with disclosure (course r
 - Claude Code wrote `tools/stress_test.py` (typo, truncation and photo perturbations, metrics, plot).
 - Claude Code wrote `tools/failure_cases.py` (fixed rules that pick one failure case per root cause, figures).
   Its cause/fix texts are suggestions; the team checks each case against its photo and rewrites them.
+- Claude Code wrote `src/infer.py` and `tools/export_demo_assets.py` (demo inference: sentence splitting,
+  preprocessing copied from the data pipeline, thresholds from `results/FINAL_MODEL.json`).

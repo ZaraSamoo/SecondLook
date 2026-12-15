@@ -7,7 +7,7 @@ and answers "read aloud", "warn" or "not sure".
 
 - Course: AI341 Deep Neural Networks, Dr. Ali Imran Sandhu
 - Team: Khadija, Rida, Zara (roles: Data lead, Model lead, Evaluation lead)
-- Due: Sunday 13 December 2026, night. Model freeze: Saturday 12 December, 11 pm.
+- Due: Friday 18 December 2026 (per the brief). Model frozen: Saturday 12 December, 11 pm.
 
 ## Data
 - Train/val/in-distribution test: FOIL-COCO, official Oct 2018 release (foilunitn.github.io).

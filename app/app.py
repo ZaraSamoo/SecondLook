@@ -27,7 +27,7 @@ RESULTS = ROOT / "results"
 FIGURES = RESULTS / "figures"
 EXAMPLES = ROOT / "app" / "examples"
 
-from charts import (CSS as CHART_CSS, before_after, card, failure_cards, hbars, kpi, model_card_html,  # noqa: E402
+from charts import (CSS as CHART_CSS, before_after, card, failure_cards, hbars, kpi, lines, model_card_html,  # noqa: E402
                     reliability, scatter, vbars)
 from extras import (CSS as EXTRA_CSS, GREY, ICE, LIME_DARK, LINE, MIST, NAVY, SOFT, TOUR_JS, WHITE, YELLOW,  # noqa: E402
                     PREDS, build_game, build_lab, build_live, build_tour)
@@ -386,9 +386,76 @@ details.why summary {{ cursor: pointer; font-weight: 600; }}
 .zl-list {{ color: {NAVY}; margin-top: 12px; padding-left: 18px; }} .zl-list * {{ color: {NAVY} !important; }}
 button.gallery-item:hover {{ background: {YELLOW} !important; }}
 footer {{ display: none !important; }}
+.sl-sub {{ margin: 22px 0 8px !important; color: {NAVY} !important; }}
+.kp-grid + .ch-card, .ch-card + .kp-grid {{ margin-top: 12px; }}
 """ + EXTRA_CSS + CHART_CSS
 HEAD = ('<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" '
         'rel="stylesheet">')
+
+
+# ------------------------------------------------- coverage and word analyses ----
+RC = read_csv("risk_coverage.csv")
+RC_POINTS = read_csv("risk_coverage_points.csv")
+WORDS = read_csv("word_catch.csv")
+WORD_GROUPS = read_csv("word_catch_groups.csv")
+MULTI = read_csv("multi_error.csv")
+
+
+def coverage_html():
+    """Risk-coverage curves for val and shifted test, plus the app's own operating point."""
+    names = {"val": ("Validation", NAVY), "test": ("Shifted test", LIME_DARK)}
+    series, points, tiles = [], [], []
+    for split, (name, color) in names.items():
+        r = RC[RC.split == split]
+        series.append((name, r.coverage, r.accuracy, color))
+        pt = RC_POINTS[RC_POINTS.split == split].iloc[0]
+        points.append((name, pt.app_coverage, pt.app_accuracy, color, f"{pt.app_accuracy:.0%} right"))
+        tone = "navy" if split == "val" else "lime"
+        top10 = r[r.coverage <= 0.1001].accuracy.iloc[-1]
+        tiles.append(kpi(f"{top10:.0%}", f"{name}: surest 10%", "accuracy if it answered only these",
+                         tone=tone, frac=top10, delay=len(tiles) * 120))
+        tiles.append(kpi(f"{pt.app_coverage:.0%}", f"{name}: answered", 'the rest get "not sure"',
+                         tone=tone, frac=pt.app_coverage, delay=len(tiles) * 120))
+    lo = float(min(RC.accuracy.min(), RC_POINTS.app_accuracy.min()))
+    chart = lines(series, points, "coverage (share of sentences the model answers)", "accuracy on answered",
+                  y0=max(0.0, round(lo - 0.05, 1)), y1=1.0)
+    return (f"<div class='kp-grid'>{''.join(tiles)}</div>"
+            + card(chart, "Answer less, be right more often?",
+                   "Sentences sorted from most to least confident; left = only the surest answers. "
+                   'On validation the curve stays high, so "not sure" removes mistakes. On the shifted test '
+                   "even the surest 10% are often wrong: the model is confidently wrong on unfamiliar lies."))
+
+
+def words_html():
+    """Which planted words get caught, grouped by how often they were planted in the training pool."""
+    rows = [(f"planted {r.times_planted} ({r.test_lies} lies)", r.warned) for r in WORD_GROUPS.itertuples()]
+    ranked = WORDS[WORDS.n_test >= 20].sort_values("warned", ascending=False)
+    top = [(f"{r.wrong_word} ({r.n_test})", r.warned) for r in ranked.head(6).itertuples()]
+    low = [(f"{r.wrong_word} ({r.n_test})", r.warned) for r in ranked.tail(6).iloc[::-1].itertuples()]
+    return (card(hbars(rows, digits=2, highlight=[rows[-1][0]]), "Lies caught on the shifted test",
+                 "Grouped by how often the wrong word was planted in the training pool (counted on validation). "
+                 "Words the model rarely saw as lies are rarely caught: it learned which words are often fake.")
+            + "<div class='kp-grid'>"
+            + card(hbars(top, digits=2), "Caught most", "share of lies warned (test lies with this word)")
+            + card(hbars(low, digits=2), "Caught least", "share of lies warned (test lies with this word)")
+            + "</div>")
+
+
+def multi_html():
+    """Two-wrong-words check on the game photos."""
+    rows = [(kind, float((MULTI[MULTI.kind == kind].answer == "warn").mean()))
+            for kind in ["true", "first wrong", "second wrong", "both wrong"]]
+    both = MULTI[MULTI.kind == "both wrong"]
+    warned, two = int((both.answer == "warn").sum()), int((both.n_wrong_flagged == 2).sum())
+    tiles = (kpi(f"{warned}/{len(both)}", "two wrong words: warned", "the user is still warned",
+                 tone="navy", frac=warned / len(both))
+             + kpi(f"{two}/{len(both)}", "both words highlighted", "usually only one is",
+                   tone="lime", frac=two / len(both), delay=120))
+    return (f"<div class='kp-grid'>{tiles}</div>"
+            + card(hbars(rows, digits=2), "Share of sentences warned",
+                   "5 game photos (validation), 4 versions of one sentence each. FOIL-COCO always plants one "
+                   "wrong word, so two is outside training. A small sanity check, not a benchmark."))
+
 
 # -------------------------------------------------------------------- layout ----
 with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
@@ -521,6 +588,17 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                 with gr.Accordion("All numbers", open=False):
                     if TESTS is not None:
                         gr.Dataframe(TESTS, wrap=True)
+            with gr.Tab("Coverage"):
+                if RC is not None and RC_POINTS is not None:
+                    gr.HTML(coverage_html())
+            with gr.Tab("Words"):
+                if WORDS is not None and WORD_GROUPS is not None:
+                    gr.HTML(words_html())
+                if MULTI is not None:
+                    gr.HTML("<h3 class='sl-sub'>Two wrong words in one sentence</h3>" + multi_html())
+                    with gr.Accordion("All 20 sentences", open=False):
+                        gr.Dataframe(MULTI[["photo", "kind", "sentence", "answer", "p_false", "wrong_words",
+                                            "wrong_scores", "flagged"]], wrap=True)
             with gr.Tab("Failures"):
                 if FAILURES is not None:
                     gr.HTML("<div class='fc-intro'>Six mistakes, picked by fixed rules, one per root cause. "

@@ -24,8 +24,11 @@ configs/        run configs (YAML), one per run; see configs/example.yaml
 data/splits/    train.csv, val.csv, test.csv (committed); raw data stays local
 features/       frozen image features, features/{encoder}/{split}.npy + index CSV (not committed)
 runs/{run_id}/  config.yaml, checkpoint (not committed), log, preds_{split}.csv
-results/        runs.csv (one row per run) and figures/
-src/            data.py, models.py, train.py, evaluate.py, final_test.py
+results/        runs.csv (one row per run), headline numbers, analyses, figures/
+src/            data.py, models.py, train.py, evaluate.py, infer.py, explain.py, final_test.py
+tools/          efficiency, stress tests, failure cases, analyses, demo exports
+app/            the dashboard (app.py, charts.py, extras.py), model card, demo assets
+tests/          quick checks: python -m pytest tests -q
 notebooks/      Colab / Kaggle notebooks
 ```
 
@@ -59,11 +62,35 @@ File formats are listed in `CLAUDE.md`. Tell the team before changing any of the
    python -m src.evaluate --run runs/my_run --split val
    ```
 
-6. After the model freeze only, run the shifted test on M-HalDetect **once**:
+   Without a GPU or features, recompute the headline numbers from the saved predictions
+   (gives back `results/test_numbers.csv`):
 
    ```bash
-   python -m src.final_test --runs runs/my_run
+   python -m src.evaluate --preds results/demo_preds_test.csv --calibrated
    ```
+
+6. Analyses on the saved predictions (risk-coverage, which planted words get caught) and the
+   two-wrong-words check (needs `app/assets/checkpoint.pt`):
+
+   ```bash
+   python tools/analysis.py
+   python tools/multi_error_test.py
+   ```
+
+7. Optional, not run: the shifted test on M-HalDetect (`src/final_test.py`, see
+   `docs/DASHBOARD_TODO.md`, Job 2). If the team runs it, run it **once**, after the freeze.
+
+## Dashboard
+
+Runs on a laptop CPU (Python 3.10 to 3.12):
+
+```bash
+pip install -r requirements.txt
+python app/app.py
+```
+
+Then open the printed address (http://127.0.0.1:7860). The first start downloads the
+EfficientNet-B0 weights from PyTorch (about 20 MB). Quick checks: `python -m pytest tests -q`.
 
 ## Rules
 
@@ -77,7 +104,7 @@ AI coding assistants may be used for boilerplate only, with disclosure (course r
 
 - Repository skeleton (folders, `requirements.txt`, `.gitignore`, this README,
   `configs/example.yaml`, and the function signatures and docstrings in `src/`) was
-  generated with Claude Code. No model, training or evaluation logic was generated.
+  generated with Claude Code. No model or training logic was generated.
 - Claude Code also reviewed the team's code and results (15 December 2026) and made these boilerplate changes:
   rebuilt the 14 missing run configs in `configs/runs/` from their run ids (marked as rebuilt in each file),
   fixed the heat-map overlay in `src/explain.py` so it is drawn on the 224x224 centre crop the model saw,
@@ -96,3 +123,9 @@ AI coding assistants may be used for boilerplate only, with disclosure (course r
 - Claude Code wrote `app/extras.py` (dashboard tabs Tour, Your turn, Live, Lab) and
   `tools/export_demo_data.py` (copies saved predictions and 10 validation photos for those tabs).
 - Claude Code wrote `app/charts.py` (animated charts, calibration cards, failure cards and the styled model card).
+- At the team's request (15 December 2026), Claude Code wrote the evaluation code in `src/evaluate.py`
+  (metrics with the same definitions as `tools/stress_test.py`; it reproduces `results/test_numbers.csv`),
+  marked `src/final_test.py` as optional and not run, and wrote `tools/analysis.py` (risk-coverage curve,
+  planted-word analysis), `tools/multi_error_test.py` (two wrong words, hand-written sentences on 5
+  validation photos), the tests in `tests/`, and the Coverage and Words dashboard tabs. The team ran
+  them, checked the outputs and must be able to explain every number they produce.

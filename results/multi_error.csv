@@ -1,0 +1,21 @@
+photo,kind,sentence,answer,p_false,wrong_words,wrong_scores,n_wrong_flagged,flagged
+02.jpg,true,a chair next to a table with a vase on it,warn,0.769,,,0,chair vase
+02.jpg,first wrong,a couch next to a table with a vase on it,warn,0.795,couch,0.68,1,couch vase
+02.jpg,second wrong,a chair next to a table with a bottle on it,warn,0.555,bottle,0.99,1,chair bottle
+02.jpg,both wrong,a couch next to a table with a bottle on it,warn,0.539,couch bottle,0.56 0.97,2,couch bottle
+04.jpg,true,a dog sleeping on a bed,read aloud,0.038,,,0,
+04.jpg,first wrong,a cat sleeping on a bed,warn,0.885,cat,1.00,1,cat
+04.jpg,second wrong,a dog sleeping on a couch,read aloud,0.038,couch,0.00,0,
+04.jpg,both wrong,a cat sleeping on a couch,warn,0.879,cat couch,1.00 0.00,1,cat
+06.jpg,true,a woman standing near a cake on a table,read aloud,0.022,,,0,
+06.jpg,first wrong,a woman standing near a pizza on a table,read aloud,0.022,pizza,0.00,0,
+06.jpg,second wrong,a woman standing near a cake on a bench,read aloud,0.019,bench,0.00,0,
+06.jpg,both wrong,a woman standing near a pizza on a bench,read aloud,0.037,pizza bench,0.01 0.00,0,
+07.jpg,true,a woman holds an umbrella near a car,read aloud,0.118,,,0,
+07.jpg,first wrong,a woman holds an kite near a car,not sure,0.253,kite,0.41,0,
+07.jpg,second wrong,a woman holds an umbrella near a bus,warn,0.836,bus,1.00,1,bus
+07.jpg,both wrong,a woman holds an kite near a bus,warn,0.801,kite bus,0.52 1.00,2,kite bus
+03.jpg,true,a zebra standing on the grass next to another zebra,read aloud,0.037,,,0,
+03.jpg,first wrong,a horse standing on the grass next to another zebra,read aloud,0.037,horse,0.00,0,
+03.jpg,second wrong,a zebra standing on the grass next to another cow,warn,0.894,cow,1.00,1,cow
+03.jpg,both wrong,a horse standing on the grass next to another cow,warn,0.898,horse cow,0.00 1.00,1,cow

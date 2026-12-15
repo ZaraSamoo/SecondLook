@@ -182,6 +182,36 @@ def reliability(p, y, temperature, bins=10, w=520, h=440):
     return f"<div class='ch-legend'>{keys}</div><svg viewBox='0 0 {w} {h}' class='ch-svg rl'>{''.join(out)}</svg>"
 
 
+# ---------------------------------------------------------------- line chart ----
+def lines(series, points=(), xlab="", ylab="", x0=0.0, x1=1.0, y0=0.0, y1=1.0, w=900, h=380, ticks=5):
+    """series: (name, xs, ys, color) drawn as animated lines. points: (name, x, y, color, label) dots."""
+    left, top, pw, ph = 56, 16, w - 76, h - 60
+    X = lambda v: left + pw * (v - x0) / (x1 - x0)
+    Y = lambda v: top + ph * (1 - (v - y0) / (y1 - y0))
+    out = [f"<rect x='{left}' y='{top}' width='{pw}' height='{ph}' class='ln-bg'/>"]
+    for i in range(ticks + 1):
+        xv, yv = x0 + (x1 - x0) * i / ticks, y0 + (y1 - y0) * i / ticks
+        out.append(f"<line x1='{left}' x2='{left + pw}' y1='{Y(yv):.1f}' y2='{Y(yv):.1f}' class='g'/>"
+                   f"<text x='{left - 6}' y='{Y(yv) + 4:.1f}' class='ax' text-anchor='end'>{yv:.2f}</text>"
+                   f"<text x='{X(xv):.1f}' y='{top + ph + 16}' class='ax' text-anchor='middle'>{xv:.0%}</text>")
+    for i, (name, xs, ys, color) in enumerate(series):
+        pts = " ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in zip(xs, ys))
+        out.append(f"<polyline points='{pts}' class='ln-line' pathLength='1' "
+                   f"style='stroke:{color};animation-delay:{i * 0.4:.1f}s'><title>{html.escape(name)}</title></polyline>")
+    for i, (name, x, y, color, label) in enumerate(points):
+        out.append(f"<g class='ln-pt' style='--d:{1200 + i * 200}ms'><circle cx='{X(x):.1f}' cy='{Y(y):.1f}' r='7' "
+                   f"style='fill:{color}'><title>{html.escape(name)}: {label}</title></circle>"
+                   f"<text x='{X(x) - 10:.1f}' y='{Y(y) - 12:.1f}' class='ax ln-lab' text-anchor='end'>"
+                   f"{html.escape(label)}</text></g>")
+    out.append(f"<text x='{left + pw / 2}' y='{h - 6}' class='ax t' text-anchor='middle'>{html.escape(xlab)}</text>"
+               f"<text x='14' y='{top + ph / 2}' class='ax t' text-anchor='middle' "
+               f"transform='rotate(-90 14 {top + ph / 2})'>{html.escape(ylab)}</text>")
+    keys = "".join(f"<span><i style='background:{c}'></i>{html.escape(n)}</span>" for n, _, _, c in series)
+    if points:
+        keys += "<span><i style='background:#fff;border:2px solid #104A55'></i>the app's thresholds</span>"
+    return f"<div class='ch-legend'>{keys}</div><svg viewBox='0 0 {w} {h}' class='ch-svg ln'>{''.join(out)}</svg>"
+
+
 # ------------------------------------------------------------- failure cards ----
 CATEGORY = {"shift_word_prior": ("Word-prior shortcut", "🎲"), "word_found_sentence_missed": ("Heads disagree", "🔀"),
             "typo_hides_lie": ("Typo hides the lie", "⌨️"), "wrong_photo": ("Wrong photo not noticed", "🖼️"),
@@ -332,6 +362,12 @@ CSS = f"""
 .ba .kp-target {{ background:{NAVY}; }}
 /* reliability */
 .rl .rl-bg {{ fill:{ICE}; }}
+.ln .ln-bg {{ fill:{ICE}; }}
+.ln-line {{ fill:none; stroke-width: 3.5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: ch-draw 1.4s ease forwards; }}
+.ln-pt {{ transform-box: fill-box; transform-origin:center; animation: ch-pop .45s ease both; animation-delay: var(--d); }}
+.ln-pt circle {{ stroke:{NAVY}; stroke-width: 2; }}
+.ln-lab {{ font-weight: 600; }}
 .rl-perfect {{ stroke:{NAVY}; stroke-dasharray: 5 4; stroke-width: 1.5; }}
 .rl-line {{ fill:none; stroke-width: 3.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ch-draw 1.4s ease forwards; }}
 .rl-line.b {{ stroke:{GREY}; }} .rl-line.a {{ stroke:{LIME_DARK}; animation-delay: .5s; }}

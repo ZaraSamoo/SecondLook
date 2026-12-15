@@ -1,34 +1,40 @@
 # Tonight's plan: finish SecondLook
 
-Rule for tonight: the model is frozen and nothing gets retrained. Only do what is on this list, one step at a time.
-Tick a box when the step is done.
+Focus: a complete, working implementation that meets the instructor's requirements,
+plus a dashboard deployed on a free platform. The report comes last.
+The final model is frozen: no retraining of it. One step at a time; tick each box when it's done.
 
-## Cut (say so in one sentence each in the report)
+## Status against CLAUDE.md
 
-- **M-HalDetect.** It was never started. Our shifted test is the official FOIL test file (distance 0.443).
-- **TinyBERT (S3, T1) and ablation A2.** No time to run it.
-- **Extra in-distribution test set.** Validation is our in-distribution held-out set.
+Done: data (FOIL-COCO, 10k / 1.5k / 2k images, split by image), frozen features
+(EfficientNet-B0, MobileNetV3-Large), models T0, I0, B0, B1, B2, S1, ablations A1, A3, A4 and
+the MobileNetV3 backbone (3 seeds), calibration with read aloud / warn / not sure.
+
+Missing: T1 and S3 (TinyBERT) with ablation A2, INT8 quantization and latency,
+M-HalDetect shifted test, working `src/evaluate.py` and `src/final_test.py`, demo and dashboard.
 
 ## Steps
 
-- [ ] **1. Team message (5 min).** Send the cuts above, the final numbers, and who writes which section.
-- [ ] **2. Overleaf (20 min).** Set up the IEEE template with every section heading, then share it with the team.
-- [ ] **3. Results tables (20 min).** Turn `results/ablation_table.csv`, `results/test_numbers.csv` and
-      `results/shortcut_checks.csv` into LaTeX tables and paste them into Overleaf.
-- [ ] **4. Efficiency (Rida).** INT8 quantization, latency per sample, and the trade-off plot.
-      Results go in `results/`.
-- [ ] **5. Demo and model card (Rida).** The model card says that "not sure" thresholds fitted on validation
-      do not transfer under shift.
-- [ ] **6. Write the sections (everyone).**
-      - Khadija: data, leakage, word-prior shortcut. Say that test comes from the official FOIL test file, distance 0.443.
-      - Zara: requirements and stakeholders, limitations.
-      - Rida: models, ablations, calibration, efficiency.
-- [ ] **7. Heat maps (10 min, Colab).** Re-make `results/figures/attn_*` and `sal_*` with the fixed `src/explain.py`.
-- [ ] **8. Honesty check of the report (15 min).** Make sure every point below is stated.
-- [ ] **9. Repo tidy (10 min).** README up to date, AI-use disclosure, dates in CLAUDE.md.
-- [ ] **10. Compile the PDF, read it once, submit.**
+- [ ] **1. Requirements.** Get the instructor's assignment brief and check the repo against it.
+      Decide: TinyBERT (S3, T1, A2): build or cut? M-HalDetect: build or cut?
+- [ ] **2. Evaluation in the repo.** Move the test code from Rida's notebook into `src/evaluate.py`
+      (calibration, thresholds, test metrics), so `python -m src.evaluate` works.
+- [ ] **3. Efficiency (Rida).** INT8 dynamic quantization, latency per sample (must be at most 100 ms),
+      trade-off plot. Results go in `results/`.
+- [ ] **4. TinyBERT S3 and T1, ablation A2** (only if step 1 says build). Team writes the model (course rule).
+- [ ] **5. M-HalDetect** (only if step 1 says build). Label mapping tested on its train split,
+      run once on the frozen model.
+- [ ] **6. Inference code.** One function: photo + description -> per sentence: read aloud / warn / not sure,
+      flagged word, heat map. Uses the frozen checkpoint, EfficientNet-B0 features, temperature, thresholds.
+- [ ] **7. Dashboard (Gradio).** Tab 1: live demo. Tab 2: results (ablations, test shift, calibration,
+      shortcut checks, efficiency). Tab 3: model card and limitations.
+- [ ] **8. Deploy on Hugging Face Spaces (free).** Needs: a Hugging Face account, the checkpoint from Drive,
+      `data/splits/train.csv` for the vocabulary.
+- [ ] **9. Heat maps.** Re-make `results/figures/attn_*` and `sal_*` with the fixed `src/explain.py` (Colab, 10 min).
+- [ ] **10. Repo tidy.** README (how to run, link to the dashboard), AI-use disclosure, dates in CLAUDE.md.
+- [ ] **11. Report.** Write it, then check that every point below is stated.
 
-## Must be stated in the report (step 8)
+## Must be stated in the report
 
 - Test macro F1 0.586 against val 0.873, because of the shift (distance 0.443 against 0.084). We did not tune on test.
 - S1 does not beat B2 on val (0.863 ± 0.012 against 0.867 ± 0.003), and B2 is better on test (0.632 against 0.590).
@@ -37,10 +43,7 @@ Tick a box when the step is done.
 - T0, I0, B0 and B1 used one seed only.
 - On test the photo adds little: text-only T0 gets 0.577 and the final model 0.586.
 - Calibration: temperature 3.58 fitted on val. Test ECE is 0.25 after scaling, and recall on false captions is 0.385.
+- "Not sure" thresholds fitted on val do not transfer under shift.
 - The "weighted" loss puts `pos_weight` on the word loss only.
+- Anything cut (TinyBERT, M-HalDetect) gets one sentence saying why.
 - AI-use disclosure.
-
-## Only if time is left
-
-- Upload `data/splits/*.csv` and run the `<unk>` check (are planted test words unseen in train?).
-- Upload Khadija's `scripts/` and `team_export/reports/` to GitHub.

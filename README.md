@@ -84,3 +84,4 @@ AI coding assistants may be used for boilerplate only, with disclosure (course r
   and added the final-model section of this README.
 - Claude Code wrote `tools/efficiency.py` (latency timing, size, INT8 dynamic quantization call, trade-off plots).
   The team ran it and must be able to explain every number it produces.
+- Claude Code wrote `tools/stress_test.py` (typo, truncation and photo perturbations, metrics, plot).

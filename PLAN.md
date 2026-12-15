@@ -16,7 +16,7 @@ The final model (S1 + noise + modality dropout, seed 2026) is frozen. One step a
 | Ph4: reliability diagram, ECE, "not sure" rejection | ✅ |
 | Ph4: attention maps / saliency, shortcut check | ✅ (heat maps to re-make with fixed crop) |
 | Ph4: ≥ 5 failure cases with causes and fixes | ✅ 6 cases in `results/failure_cases.csv` + `figures/failure_*.png` (team writes causes in own words) |
-| Ph5: demo: input -> prediction, confidence, rejection/advice | ❌ (dashboard, deployed) |
+| Ph5: demo: input -> prediction, confidence, rejection/advice | ⚠️ inference ✅ (`src/infer.py`), dashboard + deployment ❌ |
 | Ph5: model card (use, data, metrics, limitations, ethics) | ❌ |
 | Rules: cite pretrained models and licences | ❌ (README + report) |
 | Rules: fixed seeds, saved configs, requirements file | ✅ |
@@ -33,7 +33,7 @@ recall on false captions ≥ 90% (val 0.901 ✅, test 0.385 ❌) · shifted macr
 - [x] **2. Stress tests.** Final model on test and val with typos, truncated captions. One table.
 - [x] **3. Five failure cases.** (Team still rewrites each cause/fix in its own words for the report.) Pick 5+ wrong test predictions, show caption, photo, flagged word,
       heat map; write the cause and a fix for each.
-- [ ] **4. Inference code.** Photo + description -> per sentence: read aloud / warn / not sure,
+- [x] **4. Inference code.** (`src/infer.py`, assets in `app/assets/`) Photo + description -> per sentence: read aloud / warn / not sure,
       confidence, flagged word, heat map.
 - [ ] **5. Dashboard (Gradio).** Tab 1 live demo, Tab 2 results, Tab 3 model card.
 - [ ] **6. Deploy on Hugging Face Spaces (free).** Needs a Hugging Face account, the checkpoint from Drive,
@@ -42,8 +42,10 @@ recall on false captions ≥ 90% (val 0.901 ✅, test 0.385 ❌) · shifted macr
 - [ ] **8. Model card + licences.** In the dashboard and the report appendix.
 - [ ] **9. Optional, if time:** clean in-distribution test (2,000 unused images from the FOIL train file);
       TinyBERT S3/T1 (ablation A2).
-- [ ] **10. Repo tidy.** README (how to run, dashboard link, licences), AI-use disclosure, dates in CLAUDE.md.
-- [ ] **11. Report.** IEEE, max 12 pages; then check every point below.
+- [ ] **10. Repo tidy.** Fill or remove the empty `src/evaluate.py` and `src/final_test.py`; README (how to run, dashboard link, licences), AI-use disclosure, dates in CLAUDE.md.
+- [ ] **11. Report.** IEEE, max 12 pages: requirements spec with >= 3 stakeholders and ranked targets,
+      model card appendix, contribution statement; then check every point below.
+- [ ] **12. Viva prep.** Every member can explain every part, including the scripts Claude Code wrote.
 
 M-HalDetect: cut. The official FOIL test file is the shifted test.
 

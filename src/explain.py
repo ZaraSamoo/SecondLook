@@ -38,10 +38,21 @@ def saliency_grid(model, batch, device):
     return sal.reshape(-1, 7, 7).detach().cpu().numpy()
 
 
+def model_view(photo, resize=256, crop=224):
+    """Crop the photo the way the feature extractor saw it: shorter side to 256, centre 224x224.
+    The 7x7 grid covers only this crop, so the heat map must be drawn on it, not on the full photo."""
+    w, h = photo.size
+    scale = resize / min(w, h)
+    photo = photo.resize((max(crop, round(w * scale)), max(crop, round(h * scale))), Image.BILINEAR)
+    w, h = photo.size
+    left, top = (w - crop) // 2, (h - crop) // 2
+    return photo.crop((left, top, left + crop, top + crop))
+
+
 def overlay(photo_path, grid, title, out_path=None):
-    """Upsample a 7x7 grid to the photo size and draw it as a heat map."""
+    """Upsample a 7x7 grid to the model's 224x224 view of the photo and draw it as a heat map."""
     import matplotlib.pyplot as plt
-    photo = Image.open(photo_path).convert("RGB")
+    photo = model_view(Image.open(photo_path).convert("RGB"))
     g = (grid - grid.min()) / (grid.max() - grid.min() + 1e-8)
     heat = np.asarray(Image.fromarray((g * 255).astype(np.uint8)).resize(photo.size, Image.BICUBIC)) / 255.0
     fig, ax = plt.subplots(figsize=(5, 4))

@@ -10,6 +10,13 @@ Team: Khadija (data lead), Rida (model lead), Zara (evaluation lead).
 
 Model freeze: **Saturday 12 December 2026, 11 pm**. Due: **Sunday 13 December 2026, night**.
 
+## Final model (frozen)
+
+- Run: `S1_noisedrop_eff_seed2026`, S1 (BiLSTM + cross-attention) with noise + modality dropout, seed 2026,
+  EfficientNet-B0 features. Config: `configs/runs/S1_noisedrop_eff_seed2026.yaml`.
+- Checkpoint: team Google Drive, folder `SecondLook_runs_rida/FINAL` (not in git; ask Rida for access).
+- Results: `results/runs_rida.csv` (one row per run) and `results/figures/`.
+
 ## Repository layout
 
 ```
@@ -71,3 +78,7 @@ AI coding assistants may be used for boilerplate only, with disclosure (course r
 - Repository skeleton (folders, `requirements.txt`, `.gitignore`, this README,
   `configs/example.yaml`, and the function signatures and docstrings in `src/`) was
   generated with Claude Code. No model, training or evaluation logic was generated.
+- Claude Code also reviewed the team's code and results (15 December 2026) and made these boilerplate changes:
+  rebuilt the 14 missing run configs in `configs/runs/` from their run ids (marked as rebuilt in each file),
+  fixed the heat-map overlay in `src/explain.py` so it is drawn on the 224x224 centre crop the model saw,
+  and added the final-model section of this README.

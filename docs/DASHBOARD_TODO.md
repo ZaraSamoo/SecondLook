@@ -7,7 +7,7 @@ Four places in the dashboard say "not exported yet" or "not run yet". Two jobs f
 | Your turn | Game photos not exported yet | Job 1 |
 | Live | Predictions not exported yet | Job 1 |
 | Lab | Predictions not exported yet | Job 1 |
-| Results › M-HalDetect | Not run yet | Job 2 (optional) |
+| Results › M-HalDetect | Hidden until results exist | Job 2 (optional) |
 
 Everything else (Tour, Check, Results, Model card) already works.
 
@@ -68,5 +68,5 @@ Steps:
 4. Save the scores as `results/mhal_test.csv`, for example with columns
    `subset, n_sentences, macro_f1, recall_on_false, not_sure_rate` and one row for all sentences,
    one for object errors only and one for other errors.
-5. Commit and push it. The Results › M-HalDetect tab will show the table.
+5. Commit and push it. A Results › M-HalDetect tab then appears by itself (it is hidden until this file exists).
 6. Note in the README AI-use section what was written with AI help, if any.

@@ -526,11 +526,9 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                     gr.HTML("<div class='fc-intro'>Six mistakes, picked by fixed rules, one per root cause. "
                             "The brief asks for at least five, each with a cause and a fix. "
                             "Highlighted word = the word the model flagged. Open a card for the cause and fix.</div>" + failure_cards(FAILURES, FIGURES))
-            with gr.Tab("M-HalDetect"):
-                mhal = read_csv("mhal_test.csv")
-                if mhal is None:
-                    gr.HTML("<div class='sl-empty'>Not run yet.</div>")
-                else:
+            mhal = read_csv("mhal_test.csv")  # tab appears only once M-HalDetect results exist
+            if mhal is not None:
+                with gr.Tab("M-HalDetect"):
                     gr.Dataframe(mhal, wrap=True)
 
     with gr.Tab("Model card"):

@@ -102,11 +102,13 @@ class SecondLook:
         flagged = int(np.argmax(scores)) if scores else 0
         answer = self.answer(p)
         confidence = p if answer == "warn" else (1 - p if answer == "read aloud" else max(p, 1 - p))
-        grid = attn[0, flagged].reshape(7, 7).cpu().numpy() if attn is not None and words else None
+        grids = attn[0, : len(words)].reshape(-1, 7, 7).cpu().numpy() if attn is not None and words else None
+        grid = grids[flagged] if grids is not None else None
         return {"sentence": sentence, "words": words, "p_false": p, "answer": answer, "confidence": confidence,
                 "flagged_index": flagged, "flagged_word": words[flagged] if words else "",
                 "word_scores": scores, "unknown_words": [w for w in words if w not in self.vocab],
-                "advice": advice(answer, words[flagged] if words else ""), "attention": grid}
+                "advice": advice(answer, words[flagged] if words else ""), "attention": grid,
+                "attention_words": grids}
 
     def check(self, image, description):
         """Check every sentence of `description` against `image`. Returns a dict with one entry per sentence."""

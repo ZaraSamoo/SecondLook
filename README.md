@@ -89,5 +89,5 @@ AI coding assistants may be used for boilerplate only, with disclosure (course r
   Its cause/fix texts are suggestions; the team checks each case against its photo and rewrites them.
 - Claude Code wrote `src/infer.py` and `tools/export_demo_assets.py` (demo inference: sentence splitting,
   preprocessing copied from the data pipeline, thresholds from `results/FINAL_MODEL.json`).
-- Claude Code wrote the dashboard `app/app.py` and drafted `app/MODEL_CARD.md` from the team's results
+- Claude Code wrote the dashboard `app/app.py` and drafted `app/MODEL_CARD.md` from the team's results Claude Code also restyled it (team colour palette, clickable sentences/words, interactive charts) and made `src/infer.py` return attention for every word.
   (the team reviews and owns the model card).

@@ -82,3 +82,5 @@ AI coding assistants may be used for boilerplate only, with disclosure (course r
   rebuilt the 14 missing run configs in `configs/runs/` from their run ids (marked as rebuilt in each file),
   fixed the heat-map overlay in `src/explain.py` so it is drawn on the 224x224 centre crop the model saw,
   and added the final-model section of this README.
+- Claude Code wrote `tools/efficiency.py` (latency timing, size, INT8 dynamic quantization call, trade-off plots).
+  The team ran it and must be able to explain every number it produces.

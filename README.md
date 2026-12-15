@@ -95,3 +95,4 @@ AI coding assistants may be used for boilerplate only, with disclosure (course r
   charts) and made `src/infer.py` return attention for every word.
 - Claude Code wrote `app/extras.py` (dashboard tabs Tour, Your turn, Live, Lab) and
   `tools/export_demo_data.py` (copies saved predictions and 10 validation photos for those tabs).
+- Claude Code wrote `app/charts.py` (animated charts, calibration cards, failure cards and the styled model card).

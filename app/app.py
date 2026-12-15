@@ -27,8 +27,10 @@ RESULTS = ROOT / "results"
 FIGURES = RESULTS / "figures"
 EXAMPLES = ROOT / "app" / "examples"
 
-from extras import (CSS as EXTRA_CSS, GREY, ICE, LINE, MIST, NAVY, SOFT, TOUR_JS, WHITE, YELLOW,  # noqa: E402
-                    build_game, build_lab, build_live, build_tour)
+from charts import (CSS as CHART_CSS, before_after, card, failure_cards, hbars, kpi, model_card_html,  # noqa: E402
+                    reliability, scatter, vbars)
+from extras import (CSS as EXTRA_CSS, GREY, ICE, LIME_DARK, LINE, MIST, NAVY, SOFT, TOUR_JS, WHITE, YELLOW,  # noqa: E402
+                    PREDS, build_game, build_lab, build_live, build_tour)
 ICON = {"read aloud": "✓", "warn": "!", "not sure": "?"}
 HEAT = LinearSegmentedColormap.from_list("secondlook", [NAVY, SOFT, "#9CC23A", YELLOW])
 
@@ -137,40 +139,45 @@ def figure(name):
     return str(path) if path.exists() else None
 
 
+TESTS = read_csv("test_numbers.csv")
+TN = dict(zip(TESTS.metric, TESTS.value)) if TESTS is not None else {}
+
+
+def tnum(key):
+    try:
+        return float(TN[key])
+    except (KeyError, ValueError):
+        return None
+
+
 def target_tiles():
-    tests = read_csv("test_numbers.csv")
-    t = dict(zip(tests.metric, tests.value)) if tests is not None else {}
     eff = read_csv("efficiency.csv")
     final = eff[eff.design == "S1_noisedrop_eff (final)"].iloc[0] if eff is not None else None
-
-    def num(key):
-        try:
-            return float(t[key])
-        except (KeyError, ValueError):
-            return None
-
-    rows = [  # name, target, value, where, ok
-        ("Recall on lies", "≥ 0.90", num("val_recall_on_false"), "val", lambda v: v >= 0.90),
-        ("Recall on lies", "≥ 0.90", num("test_recall_on_false"), "shifted test", lambda v: v >= 0.90),
-        ("Macro F1", "≥ 0.75", num("test_macro_f1"), "shifted test", lambda v: v >= 0.75),
-        ("Parameters", "≤ 25 M", None if final is None else float(final.params_with_encoder) / 1e6, "M, total",
-         lambda v: v <= 25),
-        ("Latency", "≤ 100 ms", None if final is None else float(final.end_to_end_ms), "ms, CPU",
-         lambda v: v <= 100),
-        ("ECE", "≤ 0.10", num("ece_val_after"), "val", lambda v: v <= 0.10),
-        ("ECE", "≤ 0.10", num("ece_test_after"), "shifted test", lambda v: v <= 0.10),
+    rows = [  # name, where, value, target text, ok, bar fill (0..1), target marker (0..1)
+        ("Recall on lies", "validation", tnum("val_recall_on_false"), "≥ 0.90", lambda v: v >= 0.90, lambda v: v, 0.90),
+        ("Recall on lies", "shifted test", tnum("test_recall_on_false"), "≥ 0.90", lambda v: v >= 0.90, lambda v: v, 0.90),
+        ("Macro F1", "shifted test", tnum("test_macro_f1"), "≥ 0.75", lambda v: v >= 0.75, lambda v: v, 0.75),
+        ("Parameters (M)", "incl. frozen encoder", None if final is None else float(final.params_with_encoder) / 1e6,
+         "≤ 25", lambda v: v <= 25, lambda v: v / 25, None),
+        ("Latency (ms)", "CPU, 1 thread", None if final is None else float(final.end_to_end_ms), "≤ 100",
+         lambda v: v <= 100, lambda v: v / 100, None),
+        ("ECE", "validation", tnum("ece_val_after"), "≤ 0.10", lambda v: v <= 0.10, lambda v: v / 0.4, 0.25),
+        ("ECE", "shifted test", tnum("ece_test_after"), "≤ 0.10", lambda v: v <= 0.10, lambda v: v / 0.4, 0.25),
     ]
     out = []
-    for name, target, v, where, ok in rows:
+    for i, (name, where, v, target, ok, fill, mark) in enumerate(rows):
         if v is None:
             continue
         good = ok(v)
         value = f"{v:.1f}" if v >= 10 else (f"{v:.2f}" if v >= 1 else f"{v:.3f}")
-        out.append(f"<div class='sl-kpi {'met' if good else 'missed'}'>"
-                   f"<div class='sl-kpi-badge'>{'✓ met' if good else '✗ missed'}</div>"
-                   f"<div class='sl-kpi-v'>{value}</div><div class='sl-kpi-n'>{name}</div>"
-                   f"<div class='sl-kpi-t'>{where} · target {target}</div></div>")
-    return "<div class='sl-kpis'>" + "".join(out) + "</div>"
+        out.append(kpi(value, name, f"{'✓ met' if good else '✗ missed'} · {where} · target {target}",
+                       "navy" if good else "lime", fill(v), mark, i * 80))
+    why = ("<details class='why'><summary>Why are three targets missed?</summary><p>All three are on the "
+           "<b>shifted</b> test set. Its planted words differ from training (distance 0.443 vs 0.084), and the model "
+           "partly learned which words are usually planted. The model is frozen and the test set may only be used "
+           "once, so these numbers are reported as they are and explained in the report. On validation the same "
+           "model meets the recall and ECE targets.</p></details>")
+    return "<div class='kp-grid'>" + "".join(out) + "</div>" + why
 
 
 def ablation_frame():
@@ -200,14 +207,67 @@ STRESS_METRICS = {"Macro F1": "macro_f1", "Lies passed as true": "lies_passed_as
                   "“Not sure” rate": "not_sure_rate", "Recall on lies": "recall_on_false"}
 
 
-def stress_plot(metric, split="val"):
-    df = STRESS[STRESS.split == split].copy()
-    df["test"] = df.perturbation + np.where(df.level.astype(float) > 0, " " + df.level.astype(str), "")
-    df["value"] = df[STRESS_METRICS[metric]].astype(float)
-    return df[["test", "split", "value"]]
-
-
 FAILURES = read_csv("failure_cases.csv")
+
+
+def read_json(name):
+    import json
+    return json.load(open(RESULTS / name))
+
+
+INFO_T = float(read_json("FINAL_MODEL.json")["temperature"])
+
+
+def stress_chart(metric):
+    col = STRESS_METRICS[metric]
+    names = {"none": "no change", "blank": "blank photo", "swap": "wrong photo", "cover": "covered",
+             "truncate": "cut short", "typos_any": "typos (any word)", "typos_other": "typos (not the lie)"}
+    val, test = STRESS[STRESS.split == "val"], STRESS[STRESS.split == "test"]
+    keys = list(dict.fromkeys(zip(val.perturbation, val.level.astype(float))))
+    cats = [names.get(p, p) + (f" {lv:g}" if p not in ("none", "blank", "swap") else "") for p, lv in keys]
+
+    def get(frame, k):
+        m = frame[(frame.perturbation == k[0]) & (frame.level.astype(float) == k[1])]
+        return float(m[col].iloc[0]) if len(m) else None
+    series = {"validation": [get(val, k) for k in keys], "shifted test": [get(test, k) for k in keys]}
+    hi = max(v for vs in series.values() for v in vs if v is not None)
+    hi = 1.0 if hi > 0.5 else 0.5
+    better = "lower is better" if col in ("lies_passed_as_true",) else ("" if col == "not_sure_rate" else "higher is better")
+    return card(vbars(cats, series, {"validation": NAVY, "shifted test": LIME_DARK}, hi=hi),
+                f"{metric}{' · ' + better if better else ''}", "Hover a bar for its exact value.")
+
+
+def calibration_cards():
+    t = tnum
+    cards_ = [before_after(t("ece_val_before"), t("ece_val_after"), "ECE · validation", 0.10, 0),
+              before_after(t("ece_test_before"), t("ece_test_after"), "ECE · shifted test", 0.10, 100),
+              kpi(f"{INFO_T:.2f}", "Temperature", "fitted on validation; divides the logit", "navy", delay=200),
+              kpi(f"{t('nll_test_before'):.2f} → {t('nll_test_after'):.2f}", "NLL · shifted test",
+                  "lower is better", "lime", delay=300)]
+    return "<div class='kp-grid'>" + "".join(cards_) + "</div>"
+
+
+def zone_light():
+    info = read_json("FINAL_MODEL.json")
+    a, b = 100 * info["t_pass"], 100 * info["t_flag"]
+    return (f"<div class='zl'><div class='ok' style='width:{a}%'>READ</div><div class='ns' style='width:{b - a}%'>"
+            f"NOT SURE</div><div class='warn' style='width:{100 - b}%'>WARN</div></div>"
+            f"<div class='zl-marks'><span style='left:{a}%'>{a / 100:.2f}</span><span style='left:{b}%'>"
+            f"{b / 100:.2f}</span></div><div class='zl-axis'><span>p(false) = 0</span><span>1</span></div>"
+            "<ul class='zl-list'><li><b>Read aloud</b> if p(false) ≤ " + f"{a / 100:.2f}" + "</li>"
+            "<li><b>Warn</b> if p(false) ≥ " + f"{b / 100:.2f}" + " (keeps ≥ 90% of lies flagged on validation)</li>"
+            "<li><b>Not sure</b> in between: ask a person.</li></ul>")
+
+
+def card_badges():
+    eff = read_csv("efficiency.csv")
+    final = eff[eff.design == "S1_noisedrop_eff (final)"].iloc[0] if eff is not None else None
+    b = [(f"{tnum('val_macro_f1'):.3f}", "val F1", "lime"), (f"{tnum('test_macro_f1'):.3f}", "shifted-test F1", ""),
+         (f"{tnum('ece_val_after'):.3f}", "val ECE", "")]
+    if final is not None:
+        b += [(f"{float(final.params_with_encoder) / 1e6:.2f} M", "parameters", ""),
+              (f"{float(final.end_to_end_ms):.0f} ms", "CPU latency", "")]
+    return b + [("3", "answers", "lime"), ("FOIL-COCO", "data", "")]
 
 
 def model_card():
@@ -289,9 +349,16 @@ button[role=tab].selected {{ color: {YELLOW} !important; border-color: {YELLOW} 
 .sl-tile.warn *, .sl-tile.unsure *, .sl-tile.time *, .sl-kpi.missed *, .sl-card.warn .sl-chip,
 .sl-card.unsure .sl-chip, .sl-text mark, .sl-conf {{ color: {NAVY} !important; }}
 button.gallery-item {{ background: {WHITE} !important; border-color: {LINE} !important; }}
+button.gallery-item, button.gallery-item * {{ color: {NAVY} !important; }}
+.heat-note {{ background: {WHITE}; border-radius: 8px; padding: 10px 14px; font-size: .88rem; color: {NAVY}; }}
+.heat-note * {{ color: {NAVY} !important; }}
+details.why {{ background: {WHITE}; border-radius: 10px; padding: 10px 16px; margin-top: 10px; color: {NAVY}; }}
+details.why * {{ color: {NAVY} !important; }}
+details.why summary {{ cursor: pointer; font-weight: 600; }}
+.zl-list {{ color: {NAVY}; margin-top: 12px; padding-left: 18px; }} .zl-list * {{ color: {NAVY} !important; }}
 button.gallery-item:hover {{ background: {YELLOW} !important; }}
 footer {{ display: none !important; }}
-""" + EXTRA_CSS
+""" + EXTRA_CSS + CHART_CSS
 HEAD = ('<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" '
         'rel="stylesheet">')
 
@@ -327,6 +394,9 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                 word_pick = gr.Radio([], label="Word (suspicion) · click to see where the model looked",
                                      elem_id="sl-words")
                 heat = gr.Image(label="Where the model looked", type="pil", height=320, interactive=False)
+                gr.HTML("<div class='heat-note'><b>Bright = where the model looked for that word.</b> If the object "
+                        "is not in the photo, the bright spots scatter: the model could not find it, which is why it "
+                        "warns. SecondLook names the suspicious word; it does not say what the object really is.</div>")
                 with gr.Accordion("Screen-reader summary", open=False):
                     spoken = gr.Textbox(show_label=False, lines=4)
         outs = [state, tiles, cards, sent_pick, word_pick, heat, spoken]
@@ -350,58 +420,82 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
             with gr.Tab("Ablations"):
                 abl = ablation_frame()
                 if abl is not None:
-                    gr.BarPlot(abl, x="config", y="f1_mean", color="kind", sort="-y", y_lim=[0.4, 0.9],
-                               color_map={"final": "#B8D400", "other": NAVY}, x_label_angle=-30,
-                               tooltip=["config", "f1_mean", "f1_std", "n"], title="Validation macro F1",
-                               height=340, show_label=False)
+                    names = {"S1_noisedrop_eff": "S1 + noise + dropout ★ final"}
+                    rows = [(names.get(r.config, r.config), r.f1_mean) for r in abl.itertuples()]
+                    err = {names.get(r.config, r.config): float(r.f1_std) for r in abl.itertuples()
+                           if str(r.f1_std) not in ("", "nan")}
+                    gr.HTML(card(hbars(rows, lo=0.4, hi=0.9, highlight=(names["S1_noisedrop_eff"],), err=err),
+                                 "Validation macro F1", "Mean ± std over 3 seeds where run (n in the table). "
+                                 "Axis starts at 0.4."))
                     with gr.Accordion("Table", open=False):
                         gr.Dataframe(read_csv("ablation_table.csv"), wrap=True)
             with gr.Tab("Efficiency"):
                 eff = efficiency_frame()
                 if eff is not None:
-                    axis = gr.Radio(["Latency (ms)", "Size (MB)"], value="Latency (ms)", show_label=False)
-                    cmap = {"final": "#9CC200", "Pareto front": NAVY, "dominated": GREY}
+                    axis = gr.Radio(["Latency (ms)", "Latency, zoomed", "Size (MB)"], value="Latency (ms)",
+                                    show_label=False)
 
                     def eff_plot(which):
                         col = "end_to_end_ms" if which.startswith("Latency") else "total_size_mb"
-                        return gr.ScatterPlot(eff, x=col, y="val_macro_f1", color="status", color_map=cmap,
-                                              tooltip=["design", col, "val_macro_f1"], x_title=which,
-                                              y_title="val macro F1", height=340, show_label=False)
-                    scatter = eff_plot("Latency (ms)")
-                    axis.change(eff_plot, axis, scatter)
-                    with gr.Accordion("Static Pareto plots and INT8 table", open=False):
+                        zoom = which == "Latency, zoomed"
+                        which = "Latency (ms)" if zoom else which
+                        dom = "dominated_by_end_to_end_ms" if col == "end_to_end_ms" else "dominated_by_total_size_mb"
+                        pts = [{"x": float(r[col]), "y": float(r.val_macro_f1),
+                                "label": r.design.replace("S1_noisedrop_eff", "final").replace(" (final)", " ★")
+                                .replace("_eff", ""),
+                                "kind": "final" if "final" in r.design else ("dominated" if r[dom] else "front")}
+                               for _, r in eff.iterrows() if not zoom or float(r[col]) > 40]
+                        return card(scatter(pts, which + " · lower is better", "validation macro F1 · higher is better"),
+                                    f"Accuracy against {which.split(' (')[0].lower()}",
+                                    "Hover a point for its numbers. Latency = photo encoder + model, CPU, 1 thread.")
+                    scatter_html = gr.HTML(eff_plot("Latency (ms)"))
+                    axis.change(eff_plot, axis, scatter_html)
+                    q = read_csv("quantization.csv")
+                    if q is not None:
+                        q = q.set_index("model")
+                        f32, i8 = q.loc["final FP32"], q.loc["final INT8 dynamic"]
+                        gr.HTML("<div class='kp-grid' style='margin-top:12px'>"
+                                + kpi(f"{f32.size_mb:.2f} → {i8.size_mb:.2f} MB", "INT8: size", "smaller", "lime", 0) +
+                                kpi(f"{f32.head_ms:.1f} → {i8.head_ms:.1f} ms", "INT8: model time", "slower on this CPU",
+                                    "navy", delay=80) +
+                                kpi(f"{float(f32.val_macro_f1):.3f} → {float(i8.val_macro_f1):.3f}", "INT8: val F1",
+                                    "almost unchanged", "white", delay=160) + "</div>")
+                    with gr.Accordion("Static Pareto plots and tables", open=False):
                         with gr.Row():
                             gr.Image(figure("pareto_latency.png"), show_label=False)
                             gr.Image(figure("pareto_size.png"), show_label=False)
-                        q = read_csv("quantization.csv")
-                        if q is not None:
-                            gr.Dataframe(q, wrap=True)
+                        gr.Dataframe(read_csv("quantization.csv"), wrap=True)
             with gr.Tab("Robustness"):
                 if STRESS is not None:
-                    with gr.Row():
-                        metric = gr.Radio(list(STRESS_METRICS), value="Macro F1", show_label=False, scale=3)
-                        split = gr.Radio(["val", "test"], value="val", show_label=False, scale=1)
-                    stress = gr.BarPlot(stress_plot("Macro F1"), x="test", y="value", color="split",
-                                        color_map={"val": NAVY, "test": SOFT}, x_label_angle=-35, sort=None,
-                                        tooltip=["test", "value"], height=360, show_label=False)
-                    metric.change(stress_plot, [metric, split], stress)
-                    split.change(stress_plot, [metric, split], stress)
+                    metric = gr.Radio(list(STRESS_METRICS), value="Macro F1", show_label=False)
+                    stress_html = gr.HTML(stress_chart("Macro F1"))
+                    metric.change(stress_chart, metric, stress_html)
                     with gr.Accordion("Shortcut checks and full table", open=False):
                         sc = read_csv("shortcut_checks.csv")
                         if sc is not None:
                             gr.Dataframe(sc, wrap=True)
                         gr.Dataframe(STRESS, wrap=True)
             with gr.Tab("Calibration"):
-                with gr.Row():
-                    gr.Image(figure("reliability.png"), show_label=False)
-                    tests = read_csv("test_numbers.csv")
-                    if tests is not None:
-                        gr.Dataframe(tests, wrap=True, max_height=420)
+                gr.HTML(calibration_cards())
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
+                        test_preds = PREDS.get("test")
+                        if test_preds is not None:
+                            gr.HTML(card(reliability(test_preds.p, test_preds.label, INFO_T),
+                                         "Reliability · shifted test", "Closer to the dashed line = more honest."))
+                        else:
+                            gr.Image(figure("reliability.png"), show_label=False)
+                    with gr.Column(scale=5):
+                        gr.HTML(card(zone_light(), "Three answers from one number",
+                                     "Thresholds fitted on validation only, then frozen."))
+                with gr.Accordion("All numbers", open=False):
+                    if TESTS is not None:
+                        gr.Dataframe(TESTS, wrap=True)
             with gr.Tab("Failures"):
                 if FAILURES is not None:
-                    case = gr.Radio(list(FAILURES.case), value=FAILURES.case.iloc[0], label="Case")
-                    fail_img = gr.Image(figure(f"failure_{FAILURES.case.iloc[0]}.png"), show_label=False)
-                    case.change(lambda c: figure(f"failure_{c}.png"), case, fail_img)
+                    gr.HTML("<div class='fc-intro'>Six mistakes, picked by fixed rules, one per root cause. "
+                            "The brief asks for at least five, each with a cause and a fix. "
+                            "Highlighted word = the word the model flagged. Open a card for the cause and fix.</div>" + failure_cards(FAILURES, FIGURES))
             with gr.Tab("M-HalDetect"):
                 mhal = read_csv("mhal_test.csv")
                 if mhal is None:
@@ -410,7 +504,7 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                     gr.Dataframe(mhal, wrap=True)
 
     with gr.Tab("Model card"):
-        gr.Markdown(model_card())
+        gr.HTML(model_card_html(model_card(), card_badges()))
 
 
 if __name__ == "__main__":

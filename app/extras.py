@@ -324,6 +324,9 @@ def build_tour():
 
 TOUR_JS = """
 () => {
+  // the dashboard is designed for the light theme: switch dark-mode browsers to it
+  const u = new URL(window.location.href);
+  if (u.searchParams.get('__theme') !== 'light') { u.searchParams.set('__theme', 'light'); window.location.replace(u.href); return; }
   document.addEventListener('keydown', (e) => {
     const t = e.target.tagName;
     if (t === 'INPUT' || t === 'TEXTAREA' || e.target.isContentEditable) return;

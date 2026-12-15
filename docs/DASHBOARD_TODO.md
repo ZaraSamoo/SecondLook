@@ -13,7 +13,7 @@ Everything else (Tour, Check, Results, Model card) already works.
 
 ---
 
-## Job 1: export predictions and game photos (about 10 minutes)
+## Job 1: export predictions and game photos (about 10 minutes) — DONE by Rida, 16 Dec
 
 Who: anyone with Drive shortcuts to **SecondLook** (Khadija's data) and **SecondLook_runs_rida** (Rida's runs).
 Rida is the easiest choice, because the predictions are in her runs folder.

@@ -219,7 +219,7 @@ THEME = gr.themes.Base(
     font=[gr.themes.GoogleFont("Inter"), "system-ui", "sans-serif"],
     font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "monospace"],
 ).set(
-    body_background_fill=ICE, body_text_color=NAVY, background_fill_primary=ICE,
+    body_background_fill=GREY, body_text_color=NAVY, background_fill_primary=ICE,
     background_fill_secondary=MIST, block_background_fill=WHITE, block_border_color=LINE,
     block_label_background_fill=ICE, block_label_text_color=NAVY, block_title_text_color=NAVY,
     border_color_primary=LINE, input_background_fill=WHITE, input_border_color_focus=NAVY,
@@ -247,7 +247,8 @@ h1, h2, h3, .sl-n, .sl-kpi-v, .sl-chip, button[role=tab] {{
 #sl-hero .sl-legend span {{ display:inline-block; margin: 12px 10px 0 0; padding: 3px 10px; font-size: .8rem;
   border: 1px solid {YELLOW}; border-radius: 4px; font-family: Oswald, Impact, sans-serif; letter-spacing:.08em; }}
 button[role=tab] {{ text-transform: uppercase; font-size: 1.05rem !important; }}
-button[role=tab].selected {{ color: {NAVY} !important; border-color: {YELLOW} !important;
+button[role=tab] {{ color: {WHITE} !important; }}
+button[role=tab].selected {{ color: {YELLOW} !important; border-color: {YELLOW} !important;
   border-bottom-width: 3px !important; }}
 #sl-check {{ font-family: Oswald, Impact, sans-serif; text-transform: uppercase; letter-spacing:.12em;
   font-size: 1.15rem; }}
@@ -286,6 +287,8 @@ button[role=tab].selected {{ color: {NAVY} !important; border-color: {YELLOW} !i
 #sl-hero h1 {{ color: {YELLOW} !important; }}
 .sl-tile.warn *, .sl-tile.unsure *, .sl-tile.time *, .sl-kpi.missed *, .sl-card.warn .sl-chip,
 .sl-card.unsure .sl-chip, .sl-text mark, .sl-conf {{ color: {NAVY} !important; }}
+button.gallery-item {{ background: {WHITE} !important; border-color: {LINE} !important; }}
+button.gallery-item:hover {{ background: {YELLOW} !important; }}
 footer {{ display: none !important; }}
 """
 HEAD = ('<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" '

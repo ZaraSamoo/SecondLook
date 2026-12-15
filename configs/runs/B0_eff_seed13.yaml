@@ -1,5 +1,3 @@
-# Rebuilt from the run_id and the defaults of the other run configs.
-# The exact file is on Drive at runs/{run_id}/config.yaml: if it differs, replace this one with it.
 run_id: B0_eff_seed13
 seed: 13
 data:
@@ -20,8 +18,8 @@ features:
   dir: features
 model:
   name: B0
-  text_encoder: rnn
-  fusion: concat
+  text_encoder: bilstm
+  fusion: cross_attention
   hidden_size: 256
   emb_dim: 128
   heads: 4

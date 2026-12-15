@@ -16,8 +16,8 @@ The final model (S1 + noise + modality dropout, seed 2026) is frozen. One step a
 | Ph4: reliability diagram, ECE, "not sure" rejection | ✅ |
 | Ph4: attention maps / saliency, shortcut check | ✅ (heat maps to re-make with fixed crop) |
 | Ph4: ≥ 5 failure cases with causes and fixes | ✅ 6 cases in `results/failure_cases.csv` + `figures/failure_*.png` (team writes causes in own words) |
-| Ph5: demo: input -> prediction, confidence, rejection/advice | ⚠️ inference ✅ (`src/infer.py`), dashboard + deployment ❌ |
-| Ph5: model card (use, data, metrics, limitations, ethics) | ❌ |
+| Ph5: demo: input -> prediction, confidence, rejection/advice | ✅ dashboard `app/app.py` (deployment ❌) |
+| Ph5: model card (use, data, metrics, limitations, ethics) | ⚠️ draft in `app/MODEL_CARD.md`, team reviews |
 | Rules: cite pretrained models and licences | ❌ (README + report) |
 | Rules: fixed seeds, saved configs, requirements file | ✅ |
 | Report: IEEE, max 12 pages, requirements ranked by stakeholders | ❌ (last) |
@@ -35,13 +35,16 @@ recall on false captions ≥ 90% (val 0.901 ✅, test 0.385 ❌) · shifted macr
       heat map; write the cause and a fix for each.
 - [x] **4. Inference code.** (`src/infer.py`, assets in `app/assets/`) Photo + description -> per sentence: read aloud / warn / not sure,
       confidence, flagged word, heat map.
-- [ ] **5. Dashboard (Gradio).** Tab 1 live demo, Tab 2 results, Tab 3 model card.
+- [x] **5. Dashboard (Gradio).** `python app/app.py`. Tab 1 live demo, Tab 2 results, Tab 3 model card.
 - [ ] **6. Deploy on Hugging Face Spaces (free).** Needs a Hugging Face account, the checkpoint from Drive,
       `data/splits/train.csv` (vocabulary).
 - [ ] **7. Heat maps.** Re-make `results/figures/attn_*`, `sal_*` with the fixed `src/explain.py`.
-- [ ] **8. Model card + licences.** In the dashboard and the report appendix.
+- [ ] **8. Model card + licences.** Draft in `app/MODEL_CARD.md` (team reviews and owns it); licences still go in the README. In the dashboard and the report appendix.
 - [ ] **9. Optional, if time:** clean in-distribution test (2,000 unused images from the FOIL train file);
       TinyBERT S3/T1 (ablation A2).
+- [ ] **9b. M-HalDetect (optional, last, a teammate).** Frozen model, label mapping on its train split, run once on
+      validation via `src/infer.py`, split results by object vs other errors, save `results/mhal_test.csv`
+      (the dashboard shows it automatically). Cite Gunjal et al., AAAI 2024; no licence listed.
 - [ ] **10. Repo tidy.** Fill or remove the empty `src/evaluate.py` and `src/final_test.py`; README (how to run, dashboard link, licences), AI-use disclosure, dates in CLAUDE.md.
 - [ ] **11. Report.** IEEE, max 12 pages: requirements spec with >= 3 stakeholders and ranked targets,
       model card appendix, contribution statement; then check every point below.

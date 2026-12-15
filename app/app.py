@@ -4,6 +4,7 @@
 
 Needs app/assets/{checkpoint.pt, vocab.json, final_model.json} (tools/export_demo_assets.py) and results/.
 Optional: put a few .jpg/.png photos in app/examples/ to get clickable example photos.
+Tabs Your turn / Live / Lab need tools/export_demo_data.py (results/demo_preds_*.csv, app/game/).
 """
 import html
 import sys
@@ -11,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "app"))
 
 import gradio as gr  # noqa: E402
 import numpy as np  # noqa: E402
@@ -25,9 +27,8 @@ RESULTS = ROOT / "results"
 FIGURES = RESULTS / "figures"
 EXAMPLES = ROOT / "app" / "examples"
 
-YELLOW, NAVY, ICE = "#E6FF28", "#104A55", "#F6F7F2"   # lime (accent / warn), dark teal (main), off-white
-WHITE, MIST, LINE, SOFT = "#FFFFFF", "#E8EBE3", "#D5D9CF", "#2F6B76"   # tints of the same palette
-GREY = "#8E8D92"
+from extras import (CSS as EXTRA_CSS, GREY, ICE, LINE, MIST, NAVY, SOFT, TOUR_JS, WHITE, YELLOW,  # noqa: E402
+                    build_game, build_lab, build_live, build_tour)
 ICON = {"read aloud": "✓", "warn": "!", "not sure": "?"}
 HEAT = LinearSegmentedColormap.from_list("secondlook", [NAVY, SOFT, "#9CC23A", YELLOW])
 
@@ -290,7 +291,7 @@ button[role=tab].selected {{ color: {YELLOW} !important; border-color: {YELLOW} 
 button.gallery-item {{ background: {WHITE} !important; border-color: {LINE} !important; }}
 button.gallery-item:hover {{ background: {YELLOW} !important; }}
 footer {{ display: none !important; }}
-"""
+""" + EXTRA_CSS
 HEAD = ('<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" '
         'rel="stylesheet">')
 
@@ -300,6 +301,9 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
             "<p>A second look at AI photo descriptions, sentence by sentence.</p>"
             "<div class='sl-legend'><span>✓ READ ALOUD</span><span>! WARN</span><span>? NOT SURE</span></div></div>")
     state = gr.State()
+
+    with gr.Tab("Tour"):
+        build_tour()
 
     with gr.Tab("Check"):
         with gr.Row(equal_height=False):
@@ -330,6 +334,15 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
         text.submit(run_check, [photo, text], outs)
         sent_pick.input(show_sentence, [state, sent_pick], [cards, word_pick, heat])
         word_pick.input(show_word, [state, sent_pick, word_pick], heat)
+
+    with gr.Tab("Your turn"):
+        build_game(checker, heat_overlay)
+
+    with gr.Tab("Live"):
+        build_live()
+
+    with gr.Tab("Lab"):
+        build_lab()
 
     with gr.Tab("Results"):
         gr.HTML(target_tiles())
@@ -401,4 +414,4 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
 
 
 if __name__ == "__main__":
-    demo.launch(theme=THEME, css=CSS, head=HEAD)
+    demo.launch(theme=THEME, css=CSS, head=HEAD, js=TOUR_JS)

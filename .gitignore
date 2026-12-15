@@ -15,6 +15,7 @@ data/splits/*
 images/
 # Plots for the report are kept
 !results/figures/*.png
+!app/game/*.jpg
 
 # --- Saved image features ---
 features/

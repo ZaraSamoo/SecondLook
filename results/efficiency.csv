@@ -1,0 +1,10 @@
+design,encoder,params,params_with_encoder,size_mb,total_size_mb,head_ms,encoder_ms,end_to_end_ms,val_macro_f1,seeds,dominated_by_end_to_end_ms,dominated_by_total_size_mb,cpu_threads
+I0_eff,efficientnet_b0,396545,4404093,1.59,17.62,0.75,44.81,45.56,0.4716,1,S1_mnv3,,1
+T0_eff,efficientnet_b0,974466,4982014,3.9,19.93,1.54,44.81,46.35,0.7853,1,S1_mnv3,S1_mnv3,1
+B0_eff,efficientnet_b0,1270914,5278462,5.09,21.12,2.07,44.81,46.88,0.8536,1,,S1_noisedrop_eff INT8,1
+B1_eff,efficientnet_b0,1567362,5574910,6.28,22.31,4.34,44.81,49.15,0.8539,1,"B2_eff, S1_eff, S1_noisedrop_eff (final)","B2_eff, S1_eff, S1_noisedrop_eff (final), S1_noisedrop_eff INT8",1
+B2_eff,efficientnet_b0,1436290,5443838,5.75,21.78,2.67,44.81,47.48,0.8672,3,,S1_noisedrop_eff INT8,1
+S1_eff,efficientnet_b0,1568642,5576190,6.28,22.31,3.61,44.81,48.42,0.8629,3,"B2_eff, S1_noisedrop_eff (final)","B2_eff, S1_noisedrop_eff (final), S1_noisedrop_eff INT8",1
+S1_mnv3,mobilenetv3_large,1486082,4458034,5.95,17.84,3.22,22.53,25.75,0.8506,3,,,1
+S1_noisedrop_eff (final),efficientnet_b0,1568642,5576190,6.28,22.31,3.48,44.81,48.29,0.8693,3,,,1
+S1_noisedrop_eff INT8,efficientnet_b0,1568642,5576190,4.12,20.15,5.43,44.81,50.24,0.8683,3,S1_noisedrop_eff (final),,1

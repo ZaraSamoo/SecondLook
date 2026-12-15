@@ -15,7 +15,7 @@ The final model (S1 + noise + modality dropout, seed 2026) is frozen. One step a
 | Ph4: stress tests incl. missing/mismatched modality, OOD | ✅ `results/stress_tests.csv`: typos, truncation, blank / swapped / covered photo, shifted test |
 | Ph4: reliability diagram, ECE, "not sure" rejection | ✅ |
 | Ph4: attention maps / saliency, shortcut check | ✅ (heat maps to re-make with fixed crop) |
-| Ph4: ≥ 5 failure cases with causes and fixes | ⚠️ 6 cases picked (`tools/failure_cases.py`); team must check photos and write causes |
+| Ph4: ≥ 5 failure cases with causes and fixes | ✅ 6 cases in `results/failure_cases.csv` + `figures/failure_*.png` (team writes causes in own words) |
 | Ph5: demo: input -> prediction, confidence, rejection/advice | ❌ (dashboard, deployed) |
 | Ph5: model card (use, data, metrics, limitations, ethics) | ❌ |
 | Rules: cite pretrained models and licences | ❌ (README + report) |
@@ -31,7 +31,7 @@ recall on false captions ≥ 90% (val 0.901 ✅, test 0.385 ❌) · shifted macr
 - [x] **1. Efficiency.** INT8 dynamic quantization of the final model, latency per sample (CPU) for
       every model, accuracy-vs-latency / size plot with dominated designs marked. Results in `results/`.
 - [x] **2. Stress tests.** Final model on test and val with typos, truncated captions. One table.
-- [ ] **3. Five failure cases.** (Script run. Left: upload `failure_*.png` + `failure_cases.csv`, team checks each photo and rewrites causes/fixes.) Pick 5+ wrong test predictions, show caption, photo, flagged word,
+- [x] **3. Five failure cases.** (Team still rewrites each cause/fix in its own words for the report.) Pick 5+ wrong test predictions, show caption, photo, flagged word,
       heat map; write the cause and a fix for each.
 - [ ] **4. Inference code.** Photo + description -> per sentence: read aloud / warn / not sure,
       confidence, flagged word, heat map.
@@ -86,3 +86,6 @@ M-HalDetect: cut. The official FOIL test file is the shifted test.
   was rarely or never a planted word in training (0-0.16% of train foils). The model judges a word mostly by how
   often it was a lie in training, not by the photo. This ties together the shift (0.443), the shortcut checks
   and the failures. Fix: plant every object word about equally often in training.
+  Photo checks: A is a boat on a beach (model looked at the boat, but "airplane" was never a lie in training);
+  E is a cat in a costume hat with googly eyes (face hidden, so it does not look like a cat);
+  F shows a red fire hydrant at the bottom edge, but attention went to the building and trees, not the hydrant.

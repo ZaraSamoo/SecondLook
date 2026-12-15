@@ -1,0 +1,12 @@
+{
+  "run_id": "S1_noisedrop_eff_seed2026",
+  "temperature": 3.579,
+  "ECE val before": 0.09320948239932425,
+  "ECE val after": 0.019814009668499007,
+  "ECE test before": 0.34500512826461033,
+  "ECE test after": 0.2501213719638157,
+  "NLL test before": 3.036854881751581,
+  "NLL test after": 0.9971578042297811,
+  "t_pass": 0.1398443579396837,
+  "t_flag": 0.46335452456530285
+}

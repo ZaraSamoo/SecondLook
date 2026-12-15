@@ -1,43 +1,56 @@
-# Tonight's plan: finish SecondLook
+# Plan: finish SecondLook
 
-Focus: a complete, working implementation that meets the instructor's requirements,
-plus a dashboard deployed on a free platform. The report comes last.
-The final model is frozen: no retraining of it. One step at a time; tick each box when it's done.
+Source of truth: the instructor's brief (AI341 DNN Project F26). **Deadline: 18 December 2026.**
+The final model (S1 + noise + modality dropout, seed 2026) is frozen. One step at a time; tick each box when done.
 
-## Status against CLAUDE.md
+## Brief requirements and where we stand
 
-Done: data (FOIL-COCO, 10k / 1.5k / 2k images, split by image), frozen features
-(EfficientNet-B0, MobileNetV3-Large), models T0, I0, B0, B1, B2, S1, ablations A1, A3, A4 and
-the MobileNetV3 backbone (3 seeds), calibration with read aloud / warn / not sure.
+| Brief requirement | Status |
+|---|---|
+| Ph2: baseline, results on in-distribution AND shifted test | ⚠️ shifted = official FOIL test ✅; in-distribution = val only (also used for model selection) |
+| Ph2: loss, augmentation, regularization justified | ✅ plain / weighted / focal, noise, modality dropout, dropout |
+| Ph2: ≥ 4 single-factor ablations, mean ± std over ≥ 3 seeds | ✅ fusion, loss, augmentation, backbone (TinyBERT A2 would be a 5th, optional) |
+| Ph3: ≥ 2 efficiency strategies | ⚠️ smaller backbone ✅, INT8 quantization ❌ |
+| Ph3: accuracy/recall vs size or time plot, dominated designs | ❌ needs latency for every model |
+| Ph4: stress tests incl. missing/mismatched modality, OOD | ⚠️ swapped / covered / blank photo ✅, shifted test ✅, text typos / truncation ❌ |
+| Ph4: reliability diagram, ECE, "not sure" rejection | ✅ |
+| Ph4: attention maps / saliency, shortcut check | ✅ (heat maps to re-make with fixed crop) |
+| Ph4: ≥ 5 failure cases with causes and fixes | ❌ |
+| Ph5: demo: input -> prediction, confidence, rejection/advice | ❌ (dashboard, deployed) |
+| Ph5: model card (use, data, metrics, limitations, ethics) | ❌ |
+| Rules: cite pretrained models and licences | ❌ (README + report) |
+| Rules: fixed seeds, saved configs, requirements file | ✅ |
+| Report: IEEE, max 12 pages, requirements ranked by stakeholders | ❌ (last) |
 
-Missing: T1 and S3 (TinyBERT) with ablation A2, INT8 quantization and latency,
-M-HalDetect shifted test, working `src/evaluate.py` and `src/final_test.py`, demo and dashboard.
+Targets from the brief (report every one, explain each miss with data):
+recall on false captions ≥ 90% (val 0.901 ✅, test 0.385 ❌) · shifted macro F1 ≥ 75% (0.586 ❌) ·
+≤ 25M params (5.6M ✅) · ≤ 100 ms / sample (not measured) · ECE ≤ 0.10 (val 0.020 ✅, test 0.250 ❌).
 
-## Steps
+## Steps (in order of marks at stake)
 
-- [ ] **1. Requirements.** Get the instructor's assignment brief and check the repo against it.
-      Decided: TinyBERT (S3, T1, A2) is BUILT tonight. M-HalDetect is CUT; the official FOIL test file
-      is our shifted test.
-- [ ] **2. Evaluation in the repo.** Move the test code from Rida's notebook into `src/evaluate.py`
-      (calibration, thresholds, test metrics), so `python -m src.evaluate` works.
-- [ ] **3. Efficiency (Rida).** INT8 dynamic quantization, latency per sample (must be at most 100 ms),
-      trade-off plot. Results go in `results/`.
-- [ ] **4. TinyBERT S3 and T1, ablation A2.** 3 seeds each. Team writes the model (course rule).
-- [x] **5. M-HalDetect: cut.** One sentence in the report: planned, dropped for time; the FOIL test file
-      (distance 0.443) is the shifted test instead.
-- [ ] **6. Inference code.** One function: photo + description -> per sentence: read aloud / warn / not sure,
-      flagged word, heat map. Uses the frozen checkpoint, EfficientNet-B0 features, temperature, thresholds.
-- [ ] **7. Dashboard (Gradio).** Tab 1: live demo. Tab 2: results (ablations, test shift, calibration,
-      shortcut checks, efficiency). Tab 3: model card and limitations.
-- [ ] **8. Deploy on Hugging Face Spaces (free).** Needs: a Hugging Face account, the checkpoint from Drive,
-      `data/splits/train.csv` for the vocabulary.
-- [ ] **9. Heat maps.** Re-make `results/figures/attn_*` and `sal_*` with the fixed `src/explain.py` (Colab, 10 min).
-- [ ] **10. Repo tidy.** README (how to run, link to the dashboard), AI-use disclosure, dates in CLAUDE.md.
-- [ ] **11. Report.** Write it, then check that every point below is stated.
+- [ ] **1. Efficiency (Rida).** INT8 dynamic quantization of the final model, latency per sample (CPU) for
+      every model, accuracy-vs-latency / size plot with dominated designs marked. Results in `results/`.
+- [ ] **2. Text stress tests.** Final model on test and val with typos, truncated captions. One table.
+- [ ] **3. Five failure cases.** Pick 5+ wrong test predictions, show caption, photo, flagged word,
+      heat map; write the cause and a fix for each.
+- [ ] **4. Inference code.** Photo + description -> per sentence: read aloud / warn / not sure,
+      confidence, flagged word, heat map.
+- [ ] **5. Dashboard (Gradio).** Tab 1 live demo, Tab 2 results, Tab 3 model card.
+- [ ] **6. Deploy on Hugging Face Spaces (free).** Needs a Hugging Face account, the checkpoint from Drive,
+      `data/splits/train.csv` (vocabulary).
+- [ ] **7. Heat maps.** Re-make `results/figures/attn_*`, `sal_*` with the fixed `src/explain.py`.
+- [ ] **8. Model card + licences.** In the dashboard and the report appendix.
+- [ ] **9. Optional, if time:** clean in-distribution test (2,000 unused images from the FOIL train file);
+      TinyBERT S3/T1 (ablation A2).
+- [ ] **10. Repo tidy.** README (how to run, dashboard link, licences), AI-use disclosure, dates in CLAUDE.md.
+- [ ] **11. Report.** IEEE, max 12 pages; then check every point below.
+
+M-HalDetect: cut. The official FOIL test file is the shifted test.
 
 ## Must be stated in the report
 
 - Test macro F1 0.586 against val 0.873, because of the shift (distance 0.443 against 0.084). We did not tune on test.
+- In-distribution numbers come from val, which also chose the epoch and the final model (say so).
 - S1 does not beat B2 on val (0.863 ± 0.012 against 0.867 ± 0.003), and B2 is better on test (0.632 against 0.590).
 - Noise alone scored highest (0.873). We chose noise + modality dropout (0.869) for robustness to a missing photo.
 - Seed 2026 is the best of three seeds. Also report the 3-seed mean ± std.
@@ -47,4 +60,4 @@ M-HalDetect shifted test, working `src/evaluate.py` and `src/final_test.py`, dem
 - "Not sure" thresholds fitted on val do not transfer under shift.
 - The "weighted" loss puts `pos_weight` on the word loss only.
 - M-HalDetect was cut: one sentence saying why.
-- AI-use disclosure.
+- Pretrained models and data cited with licences. AI-use disclosure.

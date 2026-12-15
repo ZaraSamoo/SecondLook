@@ -25,10 +25,11 @@ RESULTS = ROOT / "results"
 FIGURES = RESULTS / "figures"
 EXAMPLES = ROOT / "app" / "examples"
 
-YELLOW, NAVY, ICE = "#FFE14F", "#192853", "#ECF4F7"   # gargoyle gas, space cadet, alice blue
-WHITE, MIST, LINE, SOFT = "#FFFFFF", "#DCE8EE", "#C9D8E2", "#3A4A7A"   # tints of the same palette
+YELLOW, NAVY, ICE = "#E6FF28", "#104A55", "#F6F7F2"   # lime (accent / warn), dark teal (main), off-white
+WHITE, MIST, LINE, SOFT = "#FFFFFF", "#E8EBE3", "#D5D9CF", "#2F6B76"   # tints of the same palette
+GREY = "#8E8D92"
 ICON = {"read aloud": "✓", "warn": "!", "not sure": "?"}
-HEAT = LinearSegmentedColormap.from_list("secondlook", [NAVY, SOFT, "#B9A84A", YELLOW])
+HEAT = LinearSegmentedColormap.from_list("secondlook", [NAVY, SOFT, "#9CC23A", YELLOW])
 
 checker = SecondLook(ROOT / "app" / "assets")
 checker.check(Image.new("RGB", (224, 224)), "a warm up sentence.")  # first call is slow; do it at start-up
@@ -260,7 +261,7 @@ button[role=tab].selected {{ color: {NAVY} !important; border-color: {YELLOW} !i
 .sl-tile.time {{ background: {MIST}; }}
 .sl-card {{ position: relative; background: {WHITE}; border: 1px solid {LINE}; border-left: 6px solid {NAVY};
   padding: 10px 14px; margin: 8px 0; border-radius: 6px; transition: transform .15s; }}
-.sl-card.warn {{ border-left-color: {YELLOW}; background: #FFFBE6; }}
+.sl-card.warn {{ border-left-color: {YELLOW}; background: #F8FFD9; }}
 .sl-card.unsure {{ border-left-style: dashed; }}
 .sl-card.active {{ box-shadow: 0 0 0 2px {NAVY}; transform: translateX(4px); }}
 .sl-chip {{ display:inline-block; padding: 2px 10px; font-size: .85rem; border-radius: 4px; }}
@@ -334,7 +335,7 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                 abl = ablation_frame()
                 if abl is not None:
                     gr.BarPlot(abl, x="config", y="f1_mean", color="kind", sort="-y", y_lim=[0.4, 0.9],
-                               color_map={"final": YELLOW, "other": NAVY}, x_label_angle=-30,
+                               color_map={"final": "#B8D400", "other": NAVY}, x_label_angle=-30,
                                tooltip=["config", "f1_mean", "f1_std", "n"], title="Validation macro F1",
                                height=340, show_label=False)
                     with gr.Accordion("Table", open=False):
@@ -343,7 +344,7 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                 eff = efficiency_frame()
                 if eff is not None:
                     axis = gr.Radio(["Latency (ms)", "Size (MB)"], value="Latency (ms)", show_label=False)
-                    cmap = {"final": "#E0B400", "Pareto front": NAVY, "dominated": "#9AACBF"}
+                    cmap = {"final": "#9CC200", "Pareto front": NAVY, "dominated": GREY}
 
                     def eff_plot(which):
                         col = "end_to_end_ms" if which.startswith("Latency") else "total_size_mb"

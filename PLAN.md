@@ -10,8 +10,8 @@ The final model (S1 + noise + modality dropout, seed 2026) is frozen. One step a
 | Ph2: baseline, results on in-distribution AND shifted test | ⚠️ shifted = official FOIL test ✅; in-distribution = val only (also used for model selection) |
 | Ph2: loss, augmentation, regularization justified | ✅ plain / weighted / focal, noise, modality dropout, dropout |
 | Ph2: ≥ 4 single-factor ablations, mean ± std over ≥ 3 seeds | ✅ fusion, loss, augmentation, backbone (TinyBERT A2 would be a 5th, optional) |
-| Ph3: ≥ 2 efficiency strategies | ⚠️ smaller backbone ✅, INT8 quantization ❌ |
-| Ph3: accuracy/recall vs size or time plot, dominated designs | ❌ needs latency for every model |
+| Ph3: ≥ 2 efficiency strategies | ✅ smaller backbone, INT8 dynamic quantization |
+| Ph3: accuracy/recall vs size or time plot, dominated designs | ✅ `results/figures/pareto_*.png`, `results/efficiency.csv` |
 | Ph4: stress tests incl. missing/mismatched modality, OOD | ⚠️ swapped / covered / blank photo ✅, shifted test ✅, text typos / truncation ❌ |
 | Ph4: reliability diagram, ECE, "not sure" rejection | ✅ |
 | Ph4: attention maps / saliency, shortcut check | ✅ (heat maps to re-make with fixed crop) |
@@ -24,11 +24,11 @@ The final model (S1 + noise + modality dropout, seed 2026) is frozen. One step a
 
 Targets from the brief (report every one, explain each miss with data):
 recall on false captions ≥ 90% (val 0.901 ✅, test 0.385 ❌) · shifted macro F1 ≥ 75% (0.586 ❌) ·
-≤ 25M params (5.6M ✅) · ≤ 100 ms / sample (not measured) · ECE ≤ 0.10 (val 0.020 ✅, test 0.250 ❌).
+≤ 25M params (5.6M ✅) · ≤ 100 ms / sample (48 ms on 1 CPU thread ✅) · ECE ≤ 0.10 (val 0.020 ✅, test 0.250 ❌).
 
 ## Steps (in order of marks at stake)
 
-- [ ] **1. Efficiency (Rida).** INT8 dynamic quantization of the final model, latency per sample (CPU) for
+- [x] **1. Efficiency.** INT8 dynamic quantization of the final model, latency per sample (CPU) for
       every model, accuracy-vs-latency / size plot with dominated designs marked. Results in `results/`.
 - [ ] **2. Text stress tests.** Final model on test and val with typos, truncated captions. One table.
 - [ ] **3. Five failure cases.** Pick 5+ wrong test predictions, show caption, photo, flagged word,
@@ -61,4 +61,10 @@ M-HalDetect: cut. The official FOIL test file is the shifted test.
 - "Not sure" thresholds fitted on val do not transfer under shift.
 - The "weighted" loss puts `pos_weight` on the word loss only.
 - M-HalDetect was cut: one sentence saying why.
+- Latency 48 ms per sample end to end (1 CPU thread); the frozen EfficientNet-B0 is 45 ms of it, our model about 3.5 ms.
+- INT8 dynamic quantization: size 6.28 -> 4.12 MB, F1 and ECE unchanged (val 0.873 -> 0.872), but our model is slower
+  (3.5 -> 5.4 ms) because quantize/dequantize overhead outweighs the saving on such a small model.
+- MobileNetV3-Large halves latency (26 ms) for -1.9 F1 points: the real speed lever is the photo encoder.
+- Dominated on latency: I0, T0 (by S1_mnv3), B1, S1 plain (by B2 / final), INT8 (by FP32 final). Gaps between
+  B2, final and INT8 are within seed noise (std 0.003).
 - Pretrained models and data cited with licences. AI-use disclosure.

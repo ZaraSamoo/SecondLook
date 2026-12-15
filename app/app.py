@@ -18,7 +18,7 @@ import gradio as gr  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
 
 from src.explain import model_view  # noqa: E402
 from src.infer import SecondLook  # noqa: E402
@@ -39,13 +39,37 @@ checker.check(Image.new("RGB", (224, 224)), "a warm up sentence.")  # first call
 
 
 # ------------------------------------------------------------------ demo tab ----
-def heat_overlay(image, grid):
-    """Draw a 7x7 attention grid on the 224x224 crop the model saw."""
-    view = model_view(image.convert("RGB"))
-    g = (grid - grid.min()) / (grid.max() - grid.min() + 1e-8)
-    heat = np.asarray(Image.fromarray((g * 255).astype(np.uint8)).resize(view.size, Image.BICUBIC)) / 255.0
-    coloured = Image.fromarray((HEAT(heat)[..., :3] * 255).astype(np.uint8))
-    return Image.blend(view, coloured, 0.5).resize((448, 448), Image.BICUBIC)
+def heat_overlay(image, grid, top=3):
+    """Spotlight on the 224x224 crop the model saw: one square per cell of its 7x7 grid.
+
+    Bright cells got more of this word's attention; the `top` cells are boxed and numbered with their share.
+    """
+    view = model_view(image.convert("RGB")).resize((448, 448), Image.BICUBIC)
+    g = np.asarray(grid, float)
+    share = g / (g.sum() + 1e-8)
+    norm = (g - g.min()) / (g.max() - g.min() + 1e-8)
+    light = 0.42 + 0.58 * norm ** 1.3                                   # dim the cells it ignored
+    mask = Image.fromarray((light * 255).astype(np.uint8)).resize((448, 448), Image.NEAREST)
+    mask = mask.filter(ImageFilter.GaussianBlur(6))                     # soft cell edges
+    dark = Image.new("RGB", view.size, NAVY)
+    out = Image.composite(view, dark, mask)
+    cell = 448 / 7
+    lines = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    grid_draw = ImageDraw.Draw(lines)
+    for k in range(1, 7):                                               # faint grid: what the model sees
+        grid_draw.line([(k * cell, 0), (k * cell, 448)], fill=(255, 255, 255, 45), width=1)
+        grid_draw.line([(0, k * cell), (448, k * cell)], fill=(255, 255, 255, 45), width=1)
+    out = Image.alpha_composite(out.convert("RGBA"), lines).convert("RGB")
+    draw = ImageDraw.Draw(out)
+    font = ImageFont.load_default(size=15) if hasattr(ImageFont, "load_default") else None
+    for rank, idx in enumerate(np.argsort(share.ravel())[::-1][:top], 1):
+        r, c = divmod(int(idx), 7)
+        box = [c * cell + 2, r * cell + 2, (c + 1) * cell - 2, (r + 1) * cell - 2]
+        draw.rectangle(box, outline=YELLOW, width=4 if rank == 1 else 2)
+        label = f"{rank} · {100 * share.ravel()[idx]:.0f}%"
+        draw.rectangle([box[0], box[1], box[0] + 64, box[1] + 20], fill=YELLOW)
+        draw.text((box[0] + 4, box[1] + 2), label, fill=NAVY, font=font)
+    return out
 
 
 def tiles_html(sentences, ms):
@@ -394,9 +418,11 @@ with gr.Blocks(title="SecondLook", analytics_enabled=False) as demo:
                 word_pick = gr.Radio([], label="Word (suspicion) · click to see where the model looked",
                                      elem_id="sl-words")
                 heat = gr.Image(label="Where the model looked", type="pil", height=320, interactive=False)
-                gr.HTML("<div class='heat-note'><b>Bright = where the model looked for that word.</b> If the object "
-                        "is not in the photo, the bright spots scatter: the model could not find it, which is why it "
-                        "warns. SecondLook names the suspicious word; it does not say what the object really is.</div>")
+                gr.HTML("<div class='heat-note'><b>The model sees the photo as a 7×7 grid.</b> Bright squares got most of "
+                        "its attention for the chosen word; the numbered boxes are its top 3 and their share (an even "
+                        "spread would be 2% each). Attention is a hint, not an object detector: it is often near the "
+                        "object, but spread out, and for a planted lie there is nothing to find. "
+                        "SecondLook names the suspicious word; it does not say what the object really is.</div>")
                 with gr.Accordion("Screen-reader summary", open=False):
                     spoken = gr.Textbox(show_label=False, lines=4)
         outs = [state, tiles, cards, sent_pick, word_pick, heat, spoken]

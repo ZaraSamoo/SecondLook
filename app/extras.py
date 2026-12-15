@@ -335,6 +335,26 @@ TOUR_JS = """
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next.click(); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back.click(); }
   });
+  // replay chart animations whenever a chart is redrawn or its tab comes into view
+  const SEL = '.ch-card, .kp-grid, .fc-grid, .mc-grid, .mc-hero, .tb-stage, .lv-tiles, .fl, .gm-reveal';
+  const seen = new WeakMap();
+  const replay = (el) => el.getAnimations({ subtree: true }).forEach((a) => { a.cancel(); a.play(); });
+  let timer = null;
+  const scan = () => {
+    timer = null;
+    document.querySelectorAll(SEL).forEach((el) => {
+      if (el.parentElement && el.parentElement.closest(SEL)) return;   // only outermost
+      const visible = el.offsetParent !== null;
+      const key = visible ? el.innerHTML.length + ':' + el.innerHTML.slice(0, 400) : '';
+      const before = seen.get(el);
+      seen.set(el, key);
+      if (visible && key !== before) replay(el);
+    });
+  };
+  new MutationObserver(() => { if (!timer) timer = setTimeout(scan, 30); })
+    .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true,
+                              attributeFilter: ['style', 'class', 'hidden'] });
+  setTimeout(scan, 300);
 }
 """
 

@@ -12,7 +12,7 @@ The final model (S1 + noise + modality dropout, seed 2026) is frozen. One step a
 | Ph2: ≥ 4 single-factor ablations, mean ± std over ≥ 3 seeds | ✅ fusion, loss, augmentation, backbone (TinyBERT A2 would be a 5th, optional) |
 | Ph3: ≥ 2 efficiency strategies | ✅ smaller backbone, INT8 dynamic quantization |
 | Ph3: accuracy/recall vs size or time plot, dominated designs | ✅ `results/figures/pareto_*.png`, `results/efficiency.csv` |
-| Ph4: stress tests incl. missing/mismatched modality, OOD | ⚠️ swapped / covered / blank photo ✅, shifted test ✅, text typos / truncation ❌ |
+| Ph4: stress tests incl. missing/mismatched modality, OOD | ✅ `results/stress_tests.csv`: typos, truncation, blank / swapped / covered photo, shifted test |
 | Ph4: reliability diagram, ECE, "not sure" rejection | ✅ |
 | Ph4: attention maps / saliency, shortcut check | ✅ (heat maps to re-make with fixed crop) |
 | Ph4: ≥ 5 failure cases with causes and fixes | ❌ |
@@ -30,7 +30,7 @@ recall on false captions ≥ 90% (val 0.901 ✅, test 0.385 ❌) · shifted macr
 
 - [x] **1. Efficiency.** INT8 dynamic quantization of the final model, latency per sample (CPU) for
       every model, accuracy-vs-latency / size plot with dominated designs marked. Results in `results/`.
-- [ ] **2. Text stress tests.** Final model on test and val with typos, truncated captions. One table.
+- [x] **2. Stress tests.** Final model on test and val with typos, truncated captions. One table.
 - [ ] **3. Five failure cases.** Pick 5+ wrong test predictions, show caption, photo, flagged word,
       heat map; write the cause and a fix for each.
 - [ ] **4. Inference code.** Photo + description -> per sentence: read aloud / warn / not sure,
@@ -67,4 +67,18 @@ M-HalDetect: cut. The official FOIL test file is the shifted test.
 - MobileNetV3-Large halves latency (26 ms) for -1.9 F1 points: the real speed lever is the photo encoder.
 - Dominated on latency: I0, T0 (by S1_mnv3), B1, S1 plain (by B2 / final), INT8 (by FP32 final). Gaps between
   B2, final and INT8 are within seed noise (std 0.003).
-- Pretrained models and data cited with licences. AI-use disclosure.
+- Stress tests (final model, `results/stress_tests.csv`):
+  - Typos that spare the planted word change nothing (val 0.873 -> 0.883 at 30%): the model reads only the
+    planted word. Typos anywhere hurt (val 0.755 at 30%) and lies passed as true rise from 4% to 31%,
+    while "not sure" does NOT rise: a misspelt wrong word becomes <unk>, and the model treats <unk> as safe
+    (the text-noise augmentation only ever put <unk> on correct words). Fix: put <unk> on the wrong word too.
+  - Blank photo: val F1 0.753, but "not sure" jumps to 41% (test 57%) and almost no lie passes as true.
+    The rejection works for a missing photo (modality dropout).
+  - Swapped photo: val F1 0.686, and "not sure" barely moves (10% -> 13%): the system cannot tell that the
+    photo is the wrong one. A risk for the model card.
+  - Covering 25-50% of the photo costs at most 1.5 points.
+  - Truncation raises F1 (val 0.902 at 60% kept). Caveat: false captions are never cut before the planted
+    word, so after truncation they are longer on average than true ones.
+  - On test the model points at the right word 91% of the time but flags only 36% of false captions:
+    the word head finds the lie, the sentence decision misses it. Root cause for failure analysis.
+  - <unk> share is about 2% on both val and test, so unseen words do not explain the test drop.

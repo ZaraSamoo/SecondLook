@@ -52,7 +52,8 @@ M-HalDetect: cut. The official FOIL test file is the shifted test.
 - Test macro F1 0.586 against val 0.873, because of the shift (distance 0.443 against 0.084). We did not tune on test.
 - In-distribution numbers come from val, which also chose the epoch and the final model (say so).
 - S1 does not beat B2 on val (0.863 ± 0.012 against 0.867 ± 0.003), and B2 is better on test (0.632 against 0.590).
-- Noise alone scored highest (0.873). We chose noise + modality dropout (0.869) for robustness to a missing photo.
+- Noise alone scored highest (0.873). We chose noise + modality dropout (0.869) for robustness to a missing photo:
+  with a blank photo, noise-only falls to 0.364 F1 but noise + dropout keeps 0.736 (`results/shortcut_checks.csv`, seed 13).
 - Seed 2026 is the best of three seeds. Also report the 3-seed mean ± std.
 - T0, I0, B0 and B1 used one seed only.
 - On test the photo adds little: text-only T0 gets 0.577 and the final model 0.586.

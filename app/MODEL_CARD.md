@@ -35,6 +35,25 @@
 
 Latency 48 ms per photo + sentence on one CPU thread; the photo encoder is 45 ms of it.
 
+
+### External evaluation: M-HalDetect
+
+We additionally evaluated the frozen SecondLook model on M-HalDetect to examine its performance on an external dataset. No additional training or fine-tuning was performed.
+
+- Sentences evaluated: 12,191
+- Macro F1: 0.513
+- Recall on false captions: 15.7%
+- Not-sure rate: 8.7%
+
+Performance varied across error categories:
+- Object-word errors: 21.3% recall
+- Other errors: 6.1% recall
+
+These results show that the model does not generalize reliably to this external evaluation dataset. Its low recall means that many false captions are not identified. This reinforces the need for human verification and further testing before real-world use.
+
+Full results: `results/mhal_test.csv`.
+
+
 ### Limitations
 - **Distribution shift:** on the shifted test, 42% of false captions are passed as true. The model judges a word
   largely by how often it was a planted word in training; words never planted in training (e.g. "airplane")

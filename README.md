@@ -77,8 +77,22 @@ File formats are listed in `CLAUDE.md`. Tell the team before changing any of the
    python tools/multi_error_test.py
    ```
 
-7. Optional, not run: the shifted test on M-HalDetect (`src/final_test.py`, see
-   `docs/DASHBOARD_TODO.md`, Job 2). If the team runs it, run it **once**, after the freeze.
+
+### M-HalDetect External Evaluation
+
+The frozen SecondLook model was additionally evaluated on M-HalDetect without further training or fine-tuning.
+
+- Sentences evaluated: 12,191
+- Macro F1: 0.513
+- Recall on false captions: 15.7%
+- Not-sure rate: 8.7%
+- Object-word error recall: 21.3%
+- Other error recall: 6.1%
+
+The results show limited generalization to this external evaluation dataset, particularly in detecting false captions. This highlights the need for human verification and further evaluation.
+
+Full results: `results/mhal_test.csv`.
+
 
 ## Dashboard
 

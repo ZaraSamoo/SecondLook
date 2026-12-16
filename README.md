@@ -8,7 +8,7 @@ for blind and low-vision users. For each sentence it marks the suspicious word a
 
 Team: Khadija (data lead), Rida (model lead), Zara (evaluation lead).
 
-Model freeze: **Saturday 12 December 2026, 11 pm**. Due: **Sunday 13 December 2026, night**.
+Model freeze: **Saturday 12 December 2026, 11 pm**. Due: **Wednesday 16 December 2026, night**.
 
 ## Final model (frozen)
 

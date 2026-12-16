@@ -1,6 +1,6 @@
 # Plan: finish SecondLook
 
-Source of truth: the instructor's brief (AI341 DNN Project F26). **Deadline: 18 December 2026.**
+Source of truth: the instructor's brief (AI341 DNN Project F26). **Deadline: 16 December 2026.**
 The final model (S1 + noise + modality dropout, seed 2026) is frozen. One step at a time; tick each box when done.
 
 ## Brief requirements and where we stand

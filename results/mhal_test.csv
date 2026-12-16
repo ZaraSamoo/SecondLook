@@ -1,0 +1,4 @@
+subset,n_sentences,macro_f1,recall_on_false,not_sure_rate
+all sentences,12191,0.5131,0.1569,0.0871
+object errors only,10575,0.577,0.2134,0.0898
+other errors only,9459,0.4748,0.0613,0.0808
